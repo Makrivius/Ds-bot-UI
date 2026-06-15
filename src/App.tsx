@@ -1,11 +1,8 @@
 import './App.css';
+import { TbLayoutDashboard, TbMusic } from 'react-icons/tb';
 import type { IconType } from 'react-icons';
-import { TbDashboard, TbMusic } from 'react-icons/tb';
-
-type IconProps = {
-  icon: IconType;
-  size?: number;
-};
+import Dashboard from './tabs/Dashboard';
+import Icon from './IconsManager';
 
 function Tab({
   icon,
@@ -18,7 +15,7 @@ function Tab({
 }) {
   return (
     <button
-      className="flex gap-2 px-4 w-full items-center"
+      className="flex gap-2 p-2 w-full items-center"
       onClick={() => alert(`Navigating to ${link}`)}
     >
       <Icon icon={icon} />
@@ -27,21 +24,16 @@ function Tab({
   );
 }
 
-function Icon({ icon: IconComponent, size = 18 }: IconProps) {
-  if (!IconComponent) {
-    return null;
-  }
-  return <IconComponent size={size} />;
-}
-
 export default function App() {
   return (
     <div className="App flex min-h-dvh">
       <div className="min-w-3/12">
-        <Tab icon={TbDashboard} name="Dashboard" link="/dashboard" />
-        <Tab icon={TbMusic} name="Panel" link="/panel" />
+        <Tab icon={TbLayoutDashboard} name="Dashboard" link="/dashboard" />
+        <Tab icon={TbMusic} name="Music Player" link="/panel" />
       </div>
-      <div className="flex-1">Item2</div>
+      <div className="flex-1 pl-4">
+        <Dashboard />
+      </div>
     </div>
   );
 }
