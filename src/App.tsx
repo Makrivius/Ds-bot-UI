@@ -27,15 +27,15 @@ function Tab({
 
 export default function App() {
   return (
-    <div className="flex w-screen h-dvh overflow-hidden">
+    <div className="flex h-dvh">
       {/* Sidebar — fixed width, never grows */}
-      <div className="min-w-1/12 border-r border-gray-700 p-2 flex flex-col gap-1">
+      <div className="min-w-fit border-r border-gray-700 p-2 flex flex-col gap-1">
         <Tab icon={TbLayoutDashboard} name="Dashboard" link="/dashboard" />
         <Tab icon={TbMusic} name="Music Player" link="/panel" />
       </div>
 
       {/* Content — fills remaining space exactly */}
-      <div className="flex-1 overflow-hidden">
+      <div className="flex-1">
         <MusicPlayer />
       </div>
     </div>
