@@ -3,6 +3,7 @@ import { TbLayoutDashboard, TbMusic } from 'react-icons/tb';
 import type { IconType } from 'react-icons';
 import Dashboard from './tabs/Dashboard';
 import Icon from './IconsManager';
+import MusicPlayer from './tabs/MusicPlayer';
 
 function Tab({
   icon,
@@ -26,13 +27,16 @@ function Tab({
 
 export default function App() {
   return (
-    <div className="App flex min-h-dvh">
-      <div className="min-w-3/12">
+    <div className="flex w-screen h-dvh overflow-hidden">
+      {/* Sidebar — fixed width, never grows */}
+      <div className="min-w-1/12 border-r border-gray-700 p-2 flex flex-col gap-1">
         <Tab icon={TbLayoutDashboard} name="Dashboard" link="/dashboard" />
         <Tab icon={TbMusic} name="Music Player" link="/panel" />
       </div>
-      <div className="flex-1 pl-4">
-        <Dashboard />
+
+      {/* Content — fills remaining space exactly */}
+      <div className="flex-1 overflow-hidden">
+        <MusicPlayer />
       </div>
     </div>
   );

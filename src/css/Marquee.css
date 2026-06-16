@@ -1,0 +1,26 @@
+@keyframes marquee {
+  0% {
+    transform: translateX(0);
+  }
+  10% {
+    transform: translateX(0);
+  }
+  90% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+.marquee-inner {
+  display: inline-block;
+  white-space: nowrap;
+  animation: marquee 10s ease-in-out infinite;
+}
+.marquee-inner:hover {
+  animation-play-state: paused;
+}
+.marquee-outer {
+  overflow: hidden;
+  white-space: nowrap;
+}
