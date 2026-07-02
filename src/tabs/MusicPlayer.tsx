@@ -14,6 +14,13 @@ import Marquee from '../components/Marquee.tsx';
 import { useEffect, useState } from 'react';
 import type { PlayerState } from '../types/Types';
 import { useMockPlayer } from '../hooks/useMockPlayer';
+import {
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core';
+import { arrayMove } from '@dnd-kit/sortable';
 
 function MusicPlayerInfo({
   state,
@@ -166,31 +173,52 @@ function MusicPlayerControls({
     </div>
   );
 }
-function MusicPlayerQueue() {
+function MusicPlayerQueue({
+  state,
+  send,
+}: {
+  state: PlayerState;
+  send: (cmd: string) => void;
+}) {
+  const [queue, setQueue] = useState(state.queue);
+
+  useEffect(() => {
+    setQueue(state.queue);
+  }, state.queue);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: { distance: 8 },
+    }),
+  );
+
+  function handleDragEnd(event: DragEndEvent) {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+
+    setQueue((prev) => {
+      const oldIndex = prev.findIndex((t) => t.id === active.id);
+      const newIndex = prev.findIndex((t) => t.id === over.id);
+      const reordered = arrayMove(prev, oldIndex, newIndex);
+      send('reorder:' + JSON.stringify(reordered.map((t) => t.id)));
+      return reordered;
+    });
+  }
+
   return (
     <div className="min-w-0 flex flex-col border border-gray-700 rounded-xl p-4 gap-3 overflow-hidden">
       <div className="flex justify-between items-center min-w-0">
         <h1 className="font-bold truncate">Up Next</h1>
-        <span className="text-xs text-gray-400 shrink-0">12 Tracks</span>
+        <span className="text-xs text-gray-400 shrink-0">
+          {queue.length + 1} Tracks
+        </span>
+      </div>
+      <div className="overflow-y-auto flex flex-col gap-1">
+        {/* Under construction!!! */}
       </div>
     </div>
   );
 }
-// DEV MOCK
-// const MOCK_STATE: PlayerState = {
-//   channelName: 'general-voice',
-//   track: {
-//     title: 'Frontier',
-//     artist: 'Sebastian Lague Radio',
-//     durationMs: 215000,
-//   },
-//   positionMs: 42000,
-//   paused: false,
-//   shuffle: false,
-//   repeat: 'off',
-//   volume: 0.8,
-//   queue: [],
-// };
 
 export default function MusicPlayer() {
   const [state, send] = useMockPlayer();
@@ -199,7 +227,7 @@ export default function MusicPlayer() {
       {/* Left — player side */}
       <MusicPlayerInfo state={state} send={send} />
       {/* Right — queue side */}
-      <MusicPlayerQueue />
+      <MusicPlayerQueue state={state} send={send} />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import type { PlayerState } from '../types/Types';
 const INITIAL: PlayerState = {
   channelName: 'general-voice',
   track: {
+    id: 0,
     title: 'Invisible',
     artist: 'Duran Duran',
     durationMs: 300000,
@@ -15,11 +16,12 @@ const INITIAL: PlayerState = {
   volume: 0.5,
   queue: [
     {
+      id: 1,
       title: 'Dream in drive',
       artist: 'The Oral Cigarettes',
       durationMs: 250000,
     },
-    { title: 'In this hell', artist: 'VAMPS', durationMs: 200000 },
+    { id: 2, title: 'In this hell', artist: 'VAMPS', durationMs: 200000 },
   ],
 };
 
