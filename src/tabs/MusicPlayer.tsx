@@ -1,16 +1,19 @@
 import {
   TbArrowsShuffle,
   TbDots,
-  TbMusicPlus,
   TbPlayerPlay,
+  TbPlayerPlayFilled,
+  TbPlayerSkipBackFilled,
+  TbPlayerSkipForwardFilled,
   TbPlayerTrackNext,
   TbPlayerTrackPrev,
   TbRepeat,
 } from 'react-icons/tb';
 import Icon from '../IconsManager';
-import Marquee from '../components/Marquee';
+import Marquee from '../components/Marquee.tsx';
 import { useEffect, useState } from 'react';
 import type { PlayerState } from '../types/Types';
+import { useMockPlayer } from '../hooks/useMockPlayer';
 
 function MusicPlayerInfo({
   state,
@@ -31,6 +34,12 @@ function MusicPlayerInfo({
           </button>
         </div>
         <div className="flex-1 flex items-center justify-center border border-gray-700 rounded-xl p-6 min-h-0 min-w-0">
+          <img
+            width={200}
+            height={200}
+            src="https://i.ytimg.com/vi/sZtxukMPs7U/maxresdefault.jpg"
+            className="mr-4"
+          />
           <Marquee
             text={
               state.track
@@ -45,7 +54,7 @@ function MusicPlayerInfo({
           paused={state.paused}
           send={send}
         />
-        <MusicPlayerControls />
+        <MusicPlayerControls state={state} send={send} />
       </div>
     </div>
   );
@@ -104,14 +113,56 @@ function Timeline({
   );
 }
 
-function MusicPlayerControls() {
+function MusicPlayerControls({
+  state,
+  send,
+}: {
+  state: PlayerState;
+  send: (cmd: string) => void;
+}) {
   return (
-    <div className=" flex border border-gray-700 rounded-xl px-4 py-3">
-      <Icon icon={TbArrowsShuffle} />
-      <Icon icon={TbPlayerTrackPrev} />
-      <Icon icon={TbPlayerPlay} />
-      <Icon icon={TbPlayerTrackNext} />
-      <Icon icon={TbRepeat} />
+    <div className="flex items-center justify-center gap-1 border border-gray-700 rounded-xl px-4 py-3">
+      <button
+        onClick={() => send('shuffle')}
+        aria-pressed={state.shuffle}
+        className={
+          'p-2 rounded-full transition-colors duration-50 ' +
+          (state.shuffle
+            ? 'text-emerald-400 bg-emerald-400/10 '
+            : 'text-gray-400 hover:text-gray-200 hover:bg-gray-700/50 ')
+        }
+      >
+        <Icon icon={TbArrowsShuffle} />
+      </button>
+
+      <button
+        onClick={() => send('prev')}
+        disabled={state.queue.length === 0}
+        className="p-2 rounded-full text-gray-400 hover:text-white hover:bg-gray-700/50 disabled:text-gray-700 disabled:hover:text-gray-700 disabled:cursor-not-allowed"
+      >
+        <Icon icon={TbPlayerSkipBackFilled} />
+      </button>
+
+      <button
+        onClick={() => send(state.paused ? 'play' : 'pause')}
+        className="p-3 rounded-full text-white bg-blue-700 hover:scale-115 active:scale-95 transition-transform duration-50"
+      >
+        <Icon icon={TbPlayerPlayFilled} />
+      </button>
+
+      <button
+        onClick={() => send('next')}
+        className="p-2 rounded-full text-gray-400 hover:text-white hover:bg-gray-700/50"
+      >
+        <Icon icon={TbPlayerSkipForwardFilled} />
+      </button>
+
+      <button
+        onClick={() => send('repeat')}
+        className="p-2 rounded-full text-gray-400 hover:text-white hover:bg-gray-700/50"
+      >
+        <Icon icon={TbRepeat} />
+      </button>
     </div>
   );
 }
@@ -126,31 +177,27 @@ function MusicPlayerQueue() {
   );
 }
 // DEV MOCK
-const MOCK_STATE: PlayerState = {
-  channelName: 'general-voice',
-  track: {
-    title: 'Frontier',
-    artist: 'Sebastian Lague Radio',
-    durationMs: 215000,
-  },
-  positionMs: 42000,
-  paused: false,
-  shuffle: false,
-  repeat: 'off',
-  volume: 0.8,
-  queue: [],
-};
+// const MOCK_STATE: PlayerState = {
+//   channelName: 'general-voice',
+//   track: {
+//     title: 'Frontier',
+//     artist: 'Sebastian Lague Radio',
+//     durationMs: 215000,
+//   },
+//   positionMs: 42000,
+//   paused: false,
+//   shuffle: false,
+//   repeat: 'off',
+//   volume: 0.8,
+//   queue: [],
+// };
 
 export default function MusicPlayer() {
+  const [state, send] = useMockPlayer();
   return (
     <div className="MusicPlayer p-6 grid grid-cols-[3fr_1fr] gap-4 h-full min-w-0">
       {/* Left — player side */}
-      <MusicPlayerInfo
-        state={MOCK_STATE}
-        send={function (): void {
-          throw new Error('Function not implemented.');
-        }}
-      />
+      <MusicPlayerInfo state={state} send={send} />
       {/* Right — queue side */}
       <MusicPlayerQueue />
     </div>
