@@ -1,12 +1,9 @@
 import {
   TbArrowsShuffle,
   TbDots,
-  TbPlayerPlay,
   TbPlayerPlayFilled,
   TbPlayerSkipBackFilled,
   TbPlayerSkipForwardFilled,
-  TbPlayerTrackNext,
-  TbPlayerTrackPrev,
   TbRepeat,
 } from 'react-icons/tb';
 import Icon from '../IconsManager';
@@ -15,12 +12,22 @@ import { useEffect, useState } from 'react';
 import type { PlayerState } from '../types/Types';
 import { useMockPlayer } from '../hooks/useMockPlayer';
 import {
+  DndContext,
+  closestCenter,
   PointerSensor,
   useSensor,
   useSensors,
   type DragEndEvent,
 } from '@dnd-kit/core';
-import { arrayMove } from '@dnd-kit/sortable';
+import {
+  SortableContext,
+  useSortable,
+  verticalListSortingStrategy,
+  arrayMove,
+} from '@dnd-kit/sortable';
+
+import { CSS } from '@dnd-kit/utilities';
+import type { Track } from '../types/Types';
 
 function MusicPlayerInfo({
   state,
@@ -173,6 +180,31 @@ function MusicPlayerControls({
     </div>
   );
 }
+
+function SortableTrack({
+  track,
+  index,
+  onJump,
+}: {
+  track: Track;
+  index: number;
+  onJump: () => void;
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: track.id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+  };
+}
+
 function MusicPlayerQueue({
   state,
   send,
