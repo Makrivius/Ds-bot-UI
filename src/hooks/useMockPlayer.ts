@@ -55,7 +55,7 @@ export function useMockPlayer(): [PlayerState, (cmd: string) => void] {
       if (cmd === 'play') return { ...s, paused: false };
       if (cmd === 'pause') return { ...s, paused: true };
       if (cmd === 'shuffle') {
-        console.log(s.shuffle); // mi bamba
+        console.log(!s.shuffle); // mi bamba
 
         return { ...s, shuffle: !s.shuffle };
       }

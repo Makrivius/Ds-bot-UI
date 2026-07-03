@@ -1,16 +1,5 @@
-import {
-  TbArrowsShuffle,
-  TbDots,
-  TbPlayerPlayFilled,
-  TbPlayerSkipBackFilled,
-  TbPlayerSkipForwardFilled,
-  TbRepeat,
-} from 'react-icons/tb';
-import Icon from '../IconsManager';
-import Marquee from '../components/Marquee.tsx';
 import { useEffect, useState } from 'react';
-import type { PlayerState } from '../types/Types';
-import { currentTrack, useMockPlayer } from '../hooks/useMockPlayer';
+
 import {
   DndContext,
   closestCenter,
@@ -19,6 +8,7 @@ import {
   useSensors,
   type DragEndEvent,
 } from '@dnd-kit/core';
+
 import {
   SortableContext,
   useSortable,
@@ -27,7 +17,21 @@ import {
 } from '@dnd-kit/sortable';
 
 import { CSS } from '@dnd-kit/utilities';
-import type { Track } from '../types/Types';
+import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
+
+import {
+  TbArrowsShuffle,
+  TbDots,
+  TbPlayerPlayFilled,
+  TbPlayerSkipBackFilled,
+  TbPlayerSkipForwardFilled,
+  TbRepeat,
+} from 'react-icons/tb';
+
+import Icon from '../IconsManager';
+import Marquee from '../components/Marquee.tsx';
+import type { PlayerState, Track } from '../types/Types';
+import { currentTrack, useMockPlayer } from '../hooks/useMockPlayer';
 
 function MusicPlayerInfo({
   state,
@@ -243,7 +247,7 @@ function MusicPlayerQueue({
 
   useEffect(() => {
     setQueue(state.queue);
-  }, state.queue);
+  }, [state.queue]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -265,18 +269,19 @@ function MusicPlayerQueue({
   }
 
   return (
-    <div className="min-w-0 flex flex-col border border-gray-700 rounded-xl p-4 gap-3 overflow-hidden">
-      <div className="flex justify-between items-center min-w-0">
+    <div className="min-w-0 flex flex-col border border-gray-700 rounded-xl p-4 gap-3 min-h-0">
+      <div className="flex justify-between items-center min-w-0 shrink-0">
         <h1 className="font-bold truncate">Queue</h1>
         <span className="text-xs text-gray-400 shrink-0">
           {queue.length} Tracks
         </span>
       </div>
-      <div className="overflow-y-auto flex flex-col gap-1">
+      <div className="overflow-y-auto min-h-0 flex flex-1 flex-col gap-1">
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
           onDragEnd={handleDragEnd}
+          modifiers={[restrictToVerticalAxis]}
         >
           <SortableContext
             items={queue.map((t) => t.id)}
