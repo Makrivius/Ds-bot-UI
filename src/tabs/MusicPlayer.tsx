@@ -10,7 +10,7 @@ import Icon from '../IconsManager';
 import Marquee from '../components/Marquee.tsx';
 import { useEffect, useState } from 'react';
 import type { PlayerState } from '../types/Types';
-import { useMockPlayer } from '../hooks/useMockPlayer';
+import { currentTrack, useMockPlayer } from '../hooks/useMockPlayer';
 import {
   DndContext,
   closestCenter,
@@ -41,7 +41,7 @@ function MusicPlayerInfo({
       <div className="flex-1 flex flex-col gap-4 min-h-0">
         <div className="flex items-center justify-between px-4 py-3 border border-gray-700 rounded-xl min-w-0">
           <div className="text-sm font-medium truncate">
-            #{state.channelName ?? 'Notplaying'}
+            #{state.channelName ?? 'Not playing'}
           </div>
           <button className="text-gray-400 shrink-0">
             <Icon icon={TbDots} />
@@ -56,15 +56,15 @@ function MusicPlayerInfo({
           />
           <Marquee
             text={
-              state.track
-                ? `${state.track.title} - ${state.track.artist ?? 'Unknown artist'}`
+              currentTrack(state)
+                ? `${currentTrack(state)?.title} - ${currentTrack(state)?.artist ?? 'Unknown artist'}`
                 : 'Nothing playing'
             }
           />
         </div>
         <Timeline
           position={state.positionMs}
-          duration={state.track?.durationMs ?? 0}
+          duration={currentTrack(state)?.durationMs ?? 0}
           paused={state.paused}
           send={send}
         />
@@ -115,7 +115,7 @@ function Timeline({
         onMouseDown={() => setDragging(true)}
         onMouseUp={(e) => {
           setDragging(false);
-          send(String('seek' + (e.target as HTMLInputElement).value));
+          send(String('seek:' + (e.target as HTMLInputElement).value));
         }}
         className="w-full"
       />
@@ -151,7 +151,7 @@ function MusicPlayerControls({
 
       <button
         onClick={() => send('prev')}
-        disabled={state.queue.length === 0}
+        disabled={state.currentIndex === 0}
         className="p-2 rounded-full text-gray-400 hover:text-white hover:bg-gray-700/50 disabled:text-gray-700 disabled:hover:text-gray-700 disabled:cursor-not-allowed"
       >
         <Icon icon={TbPlayerSkipBackFilled} />
@@ -166,6 +166,7 @@ function MusicPlayerControls({
 
       <button
         onClick={() => send('next')}
+        disabled={state.currentIndex === state.queue.length - 1}
         className="p-2 rounded-full text-gray-400 hover:text-white hover:bg-gray-700/50"
       >
         <Icon icon={TbPlayerSkipForwardFilled} />
@@ -203,6 +204,32 @@ function SortableTrack({
     transform: CSS.Transform.toString(transform),
     transition,
   };
+
+  const fmt = (ms: number) => {
+    const s = Math.floor(ms / 1000);
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  };
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      {...attributes}
+      {...listeners}
+      onClick={onJump}
+      className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer select-none transition-colors
+      ${isDragging ? 'bg-gray-700/80 opacity-50' : 'hover:bg-gray-800'}`}
+    >
+      <span className="text-xs text-gray-500 w-4 shrink-0">{index + 1}</span>
+      <div className="flex-1 min-w-0">
+        <div className="text-sm truncate">{track.title}</div>
+        <div className="text-xs text-gray-500 truncate">{track.artist}</div>
+      </div>
+      <span className="text-xs text-gray-500 shrink-0">
+        {fmt(track.durationMs)}
+      </span>
+    </div>
+  );
 }
 
 function MusicPlayerQueue({
@@ -240,13 +267,31 @@ function MusicPlayerQueue({
   return (
     <div className="min-w-0 flex flex-col border border-gray-700 rounded-xl p-4 gap-3 overflow-hidden">
       <div className="flex justify-between items-center min-w-0">
-        <h1 className="font-bold truncate">Up Next</h1>
+        <h1 className="font-bold truncate">Queue</h1>
         <span className="text-xs text-gray-400 shrink-0">
-          {queue.length + 1} Tracks
+          {queue.length} Tracks
         </span>
       </div>
       <div className="overflow-y-auto flex flex-col gap-1">
-        {/* Under construction!!! */}
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={handleDragEnd}
+        >
+          <SortableContext
+            items={queue.map((t) => t.id)}
+            strategy={verticalListSortingStrategy}
+          >
+            {queue.map((track, i) => (
+              <SortableTrack
+                key={track.id}
+                track={track}
+                index={i}
+                onJump={() => send('jump:' + i)}
+              />
+            ))}
+          </SortableContext>
+        </DndContext>
       </div>
     </div>
   );
