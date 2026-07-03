@@ -10,7 +10,6 @@ export interface PlayerState {
   paused: boolean;
   shuffle: boolean;
   repeat: 'off' | 'track' | 'queue';
-  volume: number;
   queue: Track[];
   currentIndex: number;
 }

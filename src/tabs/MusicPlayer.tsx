@@ -22,10 +22,13 @@ import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
 import {
   TbArrowsShuffle,
   TbDots,
+  TbPlayerPauseFilled,
   TbPlayerPlayFilled,
   TbPlayerSkipBackFilled,
   TbPlayerSkipForwardFilled,
   TbRepeat,
+  TbRepeatOff,
+  TbRepeatOnce,
 } from 'react-icons/tb';
 
 import Icon from '../IconsManager';
@@ -138,6 +141,15 @@ function MusicPlayerControls({
   state: PlayerState;
   send: (cmd: string) => void;
 }) {
+  const repeatIcon =
+    state.repeat === 'track'
+      ? TbRepeatOnce
+      : state.repeat === 'queue'
+        ? TbRepeat
+        : TbRepeatOff;
+
+  const repeatIsActive = state.repeat !== 'off';
+
   return (
     <div className="flex items-center justify-center gap-1 border border-gray-700 rounded-xl px-4 py-3">
       <button
@@ -155,7 +167,7 @@ function MusicPlayerControls({
 
       <button
         onClick={() => send('prev')}
-        disabled={state.currentIndex === 0}
+        disabled={state.positionMs < 3000 && state.currentIndex === 0}
         className="p-2 rounded-full text-gray-400 hover:text-white hover:bg-gray-700/50 disabled:text-gray-700 disabled:hover:text-gray-700 disabled:cursor-not-allowed"
       >
         <Icon icon={TbPlayerSkipBackFilled} />
@@ -165,7 +177,7 @@ function MusicPlayerControls({
         onClick={() => send(state.paused ? 'play' : 'pause')}
         className="p-3 rounded-full text-white bg-blue-700 hover:scale-115 active:scale-95 transition-transform duration-50"
       >
-        <Icon icon={TbPlayerPlayFilled} />
+        <Icon icon={state.paused ? TbPlayerPlayFilled : TbPlayerPauseFilled} />
       </button>
 
       <button
@@ -178,9 +190,14 @@ function MusicPlayerControls({
 
       <button
         onClick={() => send('repeat')}
-        className="p-2 rounded-full text-gray-400 hover:text-white hover:bg-gray-700/50"
+        className={`p-2 rounded-full transition-colors duration-150 
+          ${
+            repeatIsActive
+              ? 'text-emerald-400 hover:bg-emerald-400/10'
+              : 'text-gray-400 hover:text-gray-200 hover:bg-gray-700/50'
+          }`}
       >
-        <Icon icon={TbRepeat} />
+        <Icon icon={repeatIcon} />
       </button>
     </div>
   );
@@ -189,10 +206,12 @@ function MusicPlayerControls({
 function SortableTrack({
   track,
   index,
+  isCurrent,
   onJump,
 }: {
   track: Track;
   index: number;
+  isCurrent: boolean;
   onJump: () => void;
 }) {
   const {
@@ -222,9 +241,17 @@ function SortableTrack({
       {...listeners}
       onClick={onJump}
       className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer select-none transition-colors
-      ${isDragging ? 'bg-gray-700/80 opacity-50' : 'hover:bg-gray-800'}`}
+      ${isDragging ? 'opacity-50' : isCurrent ? 'bg-gray-800 text-white' : 'hover:bg-gray-800 text-gray-300'}`}
     >
-      <span className="text-xs text-gray-500 w-4 shrink-0">{index + 1}</span>
+      <span className="text-xs w-4 shrink-0 flex items-center justify-center">
+        {isCurrent ? (
+          <Icon icon={TbPlayerPlayFilled} color="#00378a" />
+        ) : (
+          <span className="text-xs text-gray-500 w-4 shrink-0">
+            {index + 1}
+          </span>
+        )}
+      </span>
       <div className="flex-1 min-w-0">
         <div className="text-sm truncate">{track.title}</div>
         <div className="text-xs text-gray-500 truncate">{track.artist}</div>
@@ -259,13 +286,17 @@ function MusicPlayerQueue({
     const { active, over } = event;
     if (!over || active.id === over.id) return;
 
-    setQueue((prev) => {
-      const oldIndex = prev.findIndex((t) => t.id === active.id);
-      const newIndex = prev.findIndex((t) => t.id === over.id);
-      const reordered = arrayMove(prev, oldIndex, newIndex);
-      send('reorder:' + JSON.stringify(reordered.map((t) => t.id)));
-      return reordered;
-    });
+    console.log(
+      'Queue:',
+      queue.map((t) => `[${t.id}] ${t.title}`),
+    );
+
+    const oldIndex = queue.findIndex((t) => t.id === active.id);
+    const newIndex = queue.findIndex((t) => t.id === over.id);
+    const reordered = arrayMove(queue, oldIndex, newIndex);
+
+    setQueue(reordered);
+    send('reorder:' + JSON.stringify(reordered.map((t) => t.id)));
   }
 
   return (
@@ -292,6 +323,7 @@ function MusicPlayerQueue({
                 key={track.id}
                 track={track}
                 index={i}
+                isCurrent={i === state.currentIndex}
                 onJump={() => send('jump:' + i)}
               />
             ))}
