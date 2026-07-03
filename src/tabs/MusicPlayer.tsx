@@ -215,9 +215,9 @@ function SortableTrack({
   onJump: () => void;
 }) {
   const {
+    setNodeRef,
     attributes,
     listeners,
-    setNodeRef,
     transform,
     transition,
     isDragging,
