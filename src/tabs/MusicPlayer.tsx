@@ -70,7 +70,7 @@ function MusicPlayerInfo({
           <div className="text-sm font-medium truncate">
             #{state.channelName ?? 'Not playing'}
           </div>
-          <button className="text-gray-300 shrink-0 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/60 rounded-full transition-colors">
+          <button className="text-gray-300 shrink-0 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-primary)/60 rounded-full transition-colors">
             <Icon icon={TbDots} />
           </button>
         </div>
@@ -154,7 +154,7 @@ function Timeline({
           setDragging(false);
           send(`seek:${(e.target as HTMLInputElement).value}`);
         }}
-        className="w-full accent-[var(--color-primary)]"
+        className="w-full accent-(--color-primary)"
       />
       <div className="flex justify-between text-xs text-gray-400">
         <span>{fmt(localPosition)}</span>
@@ -206,14 +206,14 @@ function MusicPlayerControls({
       <button
         onClick={() => send('prev')}
         disabled={state.positionMs < 3000 && state.currentIndex === 0}
-        className="p-2 rounded-full text-gray-300 hover:text-white hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/60 disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors"
+        className="p-2 rounded-full text-gray-300 hover:text-white hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-primary)/60 disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors"
       >
         <Icon icon={TbPlayerSkipBackFilled} />
       </button>
 
       <button
         onClick={() => send(state.paused ? 'play' : 'pause')}
-        className="p-3 rounded-full text-[var(--color-on-primary)] bg-[var(--color-primary)] hover:brightness-110 hover:scale-115 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black transition-all duration-150"
+        className="p-3 rounded-full text-(--color-on-primary) bg-(--color-primary) hover:brightness-110 hover:scale-115 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-primary)/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black transition-all duration-150"
       >
         <Icon icon={state.paused ? TbPlayerPlayFilled : TbPlayerPauseFilled} />
       </button>
@@ -221,7 +221,7 @@ function MusicPlayerControls({
       <button
         onClick={() => send('next')}
         disabled={state.currentIndex === state.queue.length - 1}
-        className="p-2 rounded-full text-gray-300 hover:text-white hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/60 disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors"
+        className="p-2 rounded-full text-gray-300 hover:text-white hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-primary)/60 disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors"
       >
         <Icon icon={TbPlayerSkipForwardFilled} />
       </button>
