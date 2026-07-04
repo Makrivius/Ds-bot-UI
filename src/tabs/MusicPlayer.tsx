@@ -78,16 +78,14 @@ function MusicPlayerInfo({
         <div
           className={cx(
             PANEL,
-            'flex-1 flex items-center justify-center p-6 min-h-0 min-w-0',
+            'flex-1 flex items-center justify-left p-6 min-h-0 min-w-0',
           )}
         >
           <img
             ref={albumArtRef}
             crossOrigin="anonymous"
-            width={200}
-            height={200}
-            src="https://m.media-amazon.com/images/I/71j8bIQLatL._AC_UF894,1000_QL80_.jpg"
-            className="mr-4 rounded-lg shadow-lg shadow-black/40"
+            src="https://store-images.s-microsoft.com/image/apps.22067.68850478647142423.d3f9c648-27cb-40f0-9356-f119e53ce72b.bc95d692-8ae1-45e4-8eda-860e00f37317?q=90&w=480&h=270"
+            className="mr-4 rounded-lg shadow-lg shadow-black/40 aspect-square object-cover shrink-0 w-[clamp(5rem,20vw,20rem)]"
           />
           <Marquee
             text={
