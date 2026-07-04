@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import {
   DndContext,
@@ -32,34 +32,62 @@ import {
 } from 'react-icons/tb';
 
 import Icon from '../IconsManager';
-import Marquee from '../components/Marquee.tsx';
+import Marquee from '../components/marquee.tsx';
 import type { PlayerState, Track } from '../types/Types';
 import { currentTrack, useMockPlayer } from '../hooks/useMockPlayer';
+import { useImagePalette } from '../hooks/useImagePallete.ts';
+
+// ---------------------------------------------------------------------------
+// className helper — keeps conditional Tailwind classes readable.
+// ---------------------------------------------------------------------------
+function cx(...classes: Array<string | false | null | undefined>) {
+  return classes.filter(Boolean).join(' ');
+}
+
+// Shared panel style — every bordered "card" in the layout stays consistent.
+// Non-text UI boundary, so AA's 3:1 is the relevant bar here.
+const PANEL =
+  'border border-[color-mix(in_oklab,var(--color-secondary)_70%,var(--color-primary))] rounded-xl relative z-10';
 
 function MusicPlayerInfo({
   state,
   send,
+  albumArtRef,
 }: {
   state: PlayerState;
   send: (cmd: string) => void;
+  albumArtRef: React.RefObject<HTMLImageElement | null>;
 }) {
   return (
     <div className="min-w-0 flex flex-col gap-4">
       <div className="flex-1 flex flex-col gap-4 min-h-0">
-        <div className="flex items-center justify-between px-4 py-3 border border-gray-700 rounded-xl min-w-0">
+        <div
+          className={cx(
+            PANEL,
+            'flex items-center justify-between px-4 py-3 min-w-0',
+          )}
+        >
           <div className="text-sm font-medium truncate">
             #{state.channelName ?? 'Not playing'}
           </div>
-          <button className="text-gray-400 shrink-0">
+          <button className="text-gray-300 shrink-0 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/60 rounded-full transition-colors">
             <Icon icon={TbDots} />
           </button>
         </div>
-        <div className="flex-1 flex items-center justify-center border border-gray-700 rounded-xl p-6 min-h-0 min-w-0">
+
+        <div
+          className={cx(
+            PANEL,
+            'flex-1 flex items-center justify-center p-6 min-h-0 min-w-0',
+          )}
+        >
           <img
+            ref={albumArtRef}
+            crossOrigin="anonymous"
             width={200}
             height={200}
-            src="https://i.ytimg.com/vi/sZtxukMPs7U/maxresdefault.jpg"
-            className="mr-4"
+            src="https://m.media-amazon.com/images/I/71j8bIQLatL._AC_UF894,1000_QL80_.jpg"
+            className="mr-4 rounded-lg shadow-lg shadow-black/40"
           />
           <Marquee
             text={
@@ -69,6 +97,7 @@ function MusicPlayerInfo({
             }
           />
         </div>
+
         <Timeline
           position={state.positionMs}
           duration={currentTrack(state)?.durationMs ?? 0}
@@ -109,10 +138,11 @@ function Timeline({
 
   const fmt = (ms: number) => {
     const s = Math.floor(ms / 1000);
-    return String(Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'));
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   };
+
   return (
-    <div className="w-full">
+    <div className="w-full relative z-10">
       <input
         type="range"
         min={0}
@@ -122,11 +152,11 @@ function Timeline({
         onMouseDown={() => setDragging(true)}
         onMouseUp={(e) => {
           setDragging(false);
-          send(String('seek:' + (e.target as HTMLInputElement).value));
+          send(`seek:${(e.target as HTMLInputElement).value}`);
         }}
-        className="w-full"
+        className="w-full accent-[var(--color-primary)]"
       />
-      <div className="flex justify-between text-xs">
+      <div className="flex justify-between text-xs text-gray-400">
         <span>{fmt(localPosition)}</span>
         <span>{fmt(duration)}</span>
       </div>
@@ -150,17 +180,25 @@ function MusicPlayerControls({
 
   const repeatIsActive = state.repeat !== 'off';
 
+  // Active state reuses primary + its guaranteed-AAA text pairing.
+  // Idle state uses a pre-vetted neutral instead of a hand-picked hex.
+  const toggleButton = (active: boolean) =>
+    cx(
+      'p-2 rounded-full transition-all duration-150 active:scale-90',
+      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/60',
+      active
+        ? 'text-[var(--color-on-primary)] bg-[var(--color-primary)] hover:brightness-110'
+        : 'text-gray-400 hover:text-white hover:bg-white/5',
+    );
+
   return (
-    <div className="flex items-center justify-center gap-1 border border-gray-700 rounded-xl px-4 py-3">
+    <div
+      className={cx(PANEL, 'flex items-center justify-center gap-1 px-4 py-3')}
+    >
       <button
         onClick={() => send('shuffle')}
         aria-pressed={state.shuffle}
-        className={
-          'p-2 rounded-full transition-colors duration-50 ' +
-          (state.shuffle
-            ? 'text-emerald-400 bg-emerald-400/10 '
-            : 'text-gray-400 hover:text-gray-200 hover:bg-gray-700/50 ')
-        }
+        className={toggleButton(state.shuffle)}
       >
         <Icon icon={TbArrowsShuffle} />
       </button>
@@ -168,14 +206,14 @@ function MusicPlayerControls({
       <button
         onClick={() => send('prev')}
         disabled={state.positionMs < 3000 && state.currentIndex === 0}
-        className="p-2 rounded-full text-gray-400 hover:text-white hover:bg-gray-700/50 disabled:text-gray-700 disabled:hover:text-gray-700 disabled:cursor-not-allowed"
+        className="p-2 rounded-full text-gray-300 hover:text-white hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/60 disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors"
       >
         <Icon icon={TbPlayerSkipBackFilled} />
       </button>
 
       <button
         onClick={() => send(state.paused ? 'play' : 'pause')}
-        className="p-3 rounded-full text-white bg-blue-700 hover:scale-115 active:scale-95 transition-transform duration-50"
+        className="p-3 rounded-full text-[var(--color-on-primary)] bg-[var(--color-primary)] hover:brightness-110 hover:scale-115 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black transition-all duration-150"
       >
         <Icon icon={state.paused ? TbPlayerPlayFilled : TbPlayerPauseFilled} />
       </button>
@@ -183,19 +221,14 @@ function MusicPlayerControls({
       <button
         onClick={() => send('next')}
         disabled={state.currentIndex === state.queue.length - 1}
-        className="p-2 rounded-full text-gray-400 hover:text-white hover:bg-gray-700/50"
+        className="p-2 rounded-full text-gray-300 hover:text-white hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/60 disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors"
       >
         <Icon icon={TbPlayerSkipForwardFilled} />
       </button>
 
       <button
         onClick={() => send('repeat')}
-        className={`p-2 rounded-full transition-colors duration-150 
-          ${
-            repeatIsActive
-              ? 'text-emerald-400 hover:bg-emerald-400/10'
-              : 'text-gray-400 hover:text-gray-200 hover:bg-gray-700/50'
-          }`}
+        className={toggleButton(repeatIsActive)}
       >
         <Icon icon={repeatIcon} />
       </button>
@@ -240,23 +273,31 @@ function SortableTrack({
       {...attributes}
       {...listeners}
       onClick={onJump}
-      className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer select-none transition-colors
-      ${isDragging ? 'opacity-50' : isCurrent ? 'bg-gray-800 text-white' : 'hover:bg-gray-800 text-gray-300'}`}
+      className={cx(
+        'flex items-center gap-3 p-2 rounded-lg cursor-pointer select-none transition-colors border',
+        isDragging && 'opacity-50',
+        isCurrent
+          ? 'bg-(--color-primary)/10 border-[color-mix(in_oklab,var(--color-secondary)_70%,var(--color-primary))] text-white'
+          : 'border-transparent hover:bg-white/5 text-gray-300',
+      )}
     >
       <span className="text-xs w-4 shrink-0 flex items-center justify-center">
         {isCurrent ? (
-          <Icon icon={TbPlayerPlayFilled} color="#00378a" />
+          <Icon
+            icon={TbPlayerPlayFilled}
+            color="color-mix(in oklab, var(--color-secondary) 70%, var(--color-primary))"
+          />
         ) : (
-          <span className="text-xs text-gray-500 w-4 shrink-0">
+          <span className="text-xs text-gray-400 w-4 shrink-0">
             {index + 1}
           </span>
         )}
       </span>
       <div className="flex-1 min-w-0">
         <div className="text-sm truncate">{track.title}</div>
-        <div className="text-xs text-gray-500 truncate">{track.artist}</div>
+        <div className="text-xs text-gray-400 truncate">{track.artist}</div>
       </div>
-      <span className="text-xs text-gray-500 shrink-0">
+      <span className="text-xs text-gray-400 shrink-0">
         {fmt(track.durationMs)}
       </span>
     </div>
@@ -286,21 +327,16 @@ function MusicPlayerQueue({
     const { active, over } = event;
     if (!over || active.id === over.id) return;
 
-    console.log(
-      'Queue:',
-      queue.map((t) => `[${t.id}] ${t.title}`),
-    );
-
     const oldIndex = queue.findIndex((t) => t.id === active.id);
     const newIndex = queue.findIndex((t) => t.id === over.id);
     const reordered = arrayMove(queue, oldIndex, newIndex);
 
     setQueue(reordered);
-    send('reorder:' + JSON.stringify(reordered.map((t) => t.id)));
+    send(`reorder:${JSON.stringify(reordered.map((t) => t.id))}`);
   }
 
   return (
-    <div className="min-w-0 flex flex-col border border-gray-700 rounded-xl p-4 gap-3 min-h-0">
+    <div className={cx(PANEL, 'min-w-0 flex flex-col p-4 gap-3 min-h-0')}>
       <div className="flex justify-between items-center min-w-0 shrink-0">
         <h1 className="font-bold truncate">Queue</h1>
         <span className="text-xs text-gray-400 shrink-0">
@@ -324,7 +360,7 @@ function MusicPlayerQueue({
                 track={track}
                 index={i}
                 isCurrent={i === state.currentIndex}
-                onJump={() => send('jump:' + i)}
+                onJump={() => send(`jump:${i}`)}
               />
             ))}
           </SortableContext>
@@ -336,10 +372,32 @@ function MusicPlayerQueue({
 
 export default function MusicPlayer() {
   const [state, send] = useMockPlayer();
+
+  const albumArtRef = useRef<HTMLImageElement>(null);
+  const palette = useImagePalette(albumArtRef);
+
   return (
-    <div className="MusicPlayer p-6 grid grid-cols-[3fr_1fr] gap-4 h-full min-w-0">
+    <div
+      className="MusicPlayer relative p-6 grid grid-cols-[3fr_1fr] gap-4 h-full min-w-0 overflow-hidden"
+      style={
+        {
+          '--color-primary': palette.primary,
+          '--color-secondary': palette.secondary,
+          '--color-on-primary': palette.textOnPrimary,
+          // Tinted overlay, not a solid recolor — sits *behind* the panels
+          // (z-index 0, panels are z-10) so the near-black base underneath
+          // still carries all the gray/white text contrast. This is what
+          // makes the content area feel "themed" instead of static, without
+          // touching any of the AAA guarantees above.
+          backgroundImage: `
+            radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--color-primary) 90%, transparent), color-mix(in srgb, var(--color-secondary) 35%, transparent) 95%),
+            radial-gradient(120% 120% at 100% 100%, color-mix(in srgb, var(--color-secondary) 16%, transparent), transparent 55%)
+          `,
+        } as React.CSSProperties
+      }
+    >
       {/* Left — player side */}
-      <MusicPlayerInfo state={state} send={send} />
+      <MusicPlayerInfo state={state} send={send} albumArtRef={albumArtRef} />
       {/* Right — queue side */}
       <MusicPlayerQueue state={state} send={send} />
     </div>
