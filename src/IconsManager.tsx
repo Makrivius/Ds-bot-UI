@@ -3,18 +3,19 @@ import type { IconType } from 'react-icons';
 type IconProps = {
   icon: IconType;
   size?: number;
-  color?: string;
+  className?: string;
 };
 
 function Icon({
   icon: IconComponent,
   size = 18,
-  color = 'text-white',
+  className = 'text-white',
 }: IconProps) {
   if (!IconComponent) {
     return null;
   }
-  return <IconComponent size={size} color={color} />;
+
+  return <IconComponent size={size} className={className} />;
 }
 
 export default Icon;

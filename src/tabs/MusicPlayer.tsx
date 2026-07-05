@@ -40,7 +40,7 @@ import { useImagePalette } from '../hooks/useImagePallete.ts';
 // ---------------------------------------------------------------------------
 // className helper — keeps conditional Tailwind classes readable.
 // ---------------------------------------------------------------------------
-function cx(...classes: Array<string | false | null | undefined>) {
+export function cx(...classes: Array<string | false | null | undefined>) {
   return classes.filter(Boolean).join(' ');
 }
 
@@ -284,7 +284,7 @@ function SortableTrack({
         {isCurrent ? (
           <Icon
             icon={TbPlayerPlayFilled}
-            color="color-mix(in oklab, var(--color-secondary) 70%, var(--color-primary))"
+            className="color-mix(in oklab, var(--color-secondary) 70%, var(--color-primary))"
           />
         ) : (
           <span className="text-xs text-gray-400 w-4 shrink-0">
