@@ -84,6 +84,7 @@ function MusicPlayerInfo({
           <img
             ref={albumArtRef}
             crossOrigin="anonymous"
+            decoding="async"
             src="https://store-images.s-microsoft.com/image/apps.22067.68850478647142423.d3f9c648-27cb-40f0-9356-f119e53ce72b.bc95d692-8ae1-45e4-8eda-860e00f37317?q=90&w=480&h=270"
             className="mr-4 rounded-lg shadow-lg shadow-black/40 aspect-square object-cover shrink-0 w-[clamp(5rem,20vw,20rem)]"
           />
@@ -204,7 +205,7 @@ function MusicPlayerControls({
       <button
         onClick={() => send('prev')}
         disabled={state.positionMs < 3000 && state.currentIndex === 0}
-        className="p-2 rounded-full text-gray-300 hover:text-white hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-primary)/60 disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors"
+        className="p-2 rounded-full text-gray-300 active:scale-85 hover:text-white hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-primary)/60 disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors"
       >
         <Icon icon={TbPlayerSkipBackFilled} />
       </button>
@@ -219,7 +220,7 @@ function MusicPlayerControls({
       <button
         onClick={() => send('next')}
         disabled={state.currentIndex === state.queue.length - 1}
-        className="p-2 rounded-full text-gray-300 hover:text-white hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-primary)/60 disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors"
+        className="p-2 rounded-full text-gray-300 active:scale-85 hover:text-white hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-primary)/60 disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors"
       >
         <Icon icon={TbPlayerSkipForwardFilled} />
       </button>
