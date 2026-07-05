@@ -36,6 +36,7 @@ import Marquee from '../components/marquee.tsx';
 import type { PlayerState, Track } from '../types/Types';
 import { currentTrack, useMockPlayer } from '../hooks/useMockPlayer';
 import { useImagePalette } from '../hooks/useImagePallete.ts';
+import Search from '../components/search.tsx';
 
 // ---------------------------------------------------------------------------
 // className helper — keeps conditional Tailwind classes readable.
@@ -75,24 +76,20 @@ function MusicPlayerInfo({
           </button>
         </div>
 
-        <div
-          className={cx(
-            PANEL,
-            'flex-1 flex items-center justify-left p-6 min-h-0 min-w-0',
-          )}
-        >
-          <img
-            ref={albumArtRef}
-            crossOrigin="anonymous"
-            decoding="async"
-            src="https://store-images.s-microsoft.com/image/apps.22067.68850478647142423.d3f9c648-27cb-40f0-9356-f119e53ce72b.bc95d692-8ae1-45e4-8eda-860e00f37317?q=90&w=480&h=270"
-            className="mr-4 rounded-lg shadow-lg shadow-black/40 aspect-square object-cover shrink-0 w-[clamp(5rem,20vw,20rem)]"
-          />
-          <Marquee
-            text={
-              currentTrack(state)
-                ? `${currentTrack(state)?.title} - ${currentTrack(state)?.artist ?? 'Unknown artist'}`
-                : 'Nothing playing'
+        <div className={cx(PANEL, 'flex-1 min-h-0 min-w-0 overflow-hidden')}>
+          <Search
+            send={send}
+            albumArtRef={albumArtRef}
+            coverSrc="https://www.shutterstock.com/image-photo/background-two-vertical-rectangles-red-260nw-1836360016.jpg"
+            currentTrack={currentTrack(state)}
+            marquee={
+              <Marquee
+                text={
+                  currentTrack(state)
+                    ? `${currentTrack(state)?.title} - ${currentTrack(state)?.artist ?? 'Unknown artist'}`
+                    : 'Nothing playing'
+                }
+              />
             }
           />
         </div>
@@ -282,10 +279,7 @@ function SortableTrack({
     >
       <span className="text-xs w-4 shrink-0 flex items-center justify-center">
         {isCurrent ? (
-          <Icon
-            icon={TbPlayerPlayFilled}
-            className="color-mix(in oklab, var(--color-secondary) 70%, var(--color-primary))"
-          />
+          <Icon icon={TbPlayerPlayFilled} />
         ) : (
           <span className="text-xs text-gray-400 w-4 shrink-0">
             {index + 1}

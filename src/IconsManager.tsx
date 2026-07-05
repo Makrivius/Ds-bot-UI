@@ -6,11 +6,7 @@ type IconProps = {
   className?: string;
 };
 
-function Icon({
-  icon: IconComponent,
-  size = 18,
-  className = 'text-white',
-}: IconProps) {
+function Icon({ icon: IconComponent, size = 18, className }: IconProps) {
   if (!IconComponent) {
     return null;
   }

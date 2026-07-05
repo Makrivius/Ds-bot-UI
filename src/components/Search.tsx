@@ -1,34 +1,42 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { Track } from '../types/Types';
-import { searchTracks } from './searchserver';
+import type { Track } from '../types/Types';
+import { SearchResultRow, searchTracks } from './searchserver';
 import { cx } from '../tabs/MusicPlayer';
 import Icon from '../IconsManager';
-import { TbLoader2, TbSearch } from 'react-icons/tb';
+import { TbSearch, TbLoader2 } from 'react-icons/tb';
 
 interface SearchProps {
   send: (cmd: string) => void;
-  albumArtRef: RefObject<HTMLElement | null>;
+  albumArtRef: RefObject<HTMLImageElement | null>;
   coverSrc: string;
   marquee: React.ReactNode;
+  currentTrack?: Track | null;
 }
-export default function Search(
+
+export default function Search({
   send,
   albumArtRef,
   coverSrc,
   marquee,
-): SearchProps {
+  currentTrack,
+}: SearchProps) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Track[]>();
   const [loading, setLoading] = useState(false);
-  const [hovering, setHovering] = useState(false);
+  const [hoveringTop, setHoveringTop] = useState(false);
   const [inputFocused, setInputFocused] = useState(false);
   const [forceExpanded, setForceExpanded] = useState(false);
 
+  const inputRef = useRef<HTMLInputElement>(null);
   const requestId = useRef(0);
 
   const hasQuery = query.trim().length > 0;
 
-  const searchVisible = hovering || inputFocused || hasQuery;
+  const searchVisible =
+    inputFocused || hoveringTop || (hasQuery && !forceExpanded);
+
+  const showResults = hasQuery && (!forceExpanded || inputFocused);
+
   const collapsed = hasQuery && !forceExpanded;
 
   useEffect(() => {
@@ -51,16 +59,20 @@ export default function Search(
   }, [query, hasQuery]);
 
   return (
-    <div
-      onMouseEnter={() => setHovering(true)}
-      onMouseLeave={() => setHovering(false)}
-      className="relative w-full h-full overflow-hidden flex items-center justify-center gap-4 p-6"
-    >
+    <div className="relative w-full h-full overflow-hidden flex items-center justify-center gap-4 p-6">
       <div
+        onMouseEnter={() => setHoveringTop(true)}
+        onMouseLeave={() => setHoveringTop(false)}
+        className="absolute top-0 left-0 right-0 h-12 z-10"
+      />
+
+      <div
+        onMouseEnter={() => setHoveringTop(true)}
+        onMouseLeave={() => setHoveringTop(false)}
         className={cx(
-          'absolute top-0 left-0 right-0 z-20 flex items-center gap-2 px-3 py-2',
+          'absolute top-0 left-0 right-0 z-50 flex items-center gap-2 px-3 py-2',
           'border-b border-(--color-secondary)/25 bg-black/50 backdrop-blur-sm',
-          'transition-all duration-200',
+          'transition-all duration-200 pointer-events-auto',
           searchVisible
             ? 'opacity-100 translate-y-0'
             : 'opacity-0 -translate-y-full pointer-events-none',
@@ -68,9 +80,13 @@ export default function Search(
       >
         <Icon icon={TbSearch} className="text-gray-400 shrink-0" />
         <input
+          ref={inputRef}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          onFocus={() => setInputFocused(true)}
+          onFocus={() => {
+            setInputFocused(true);
+            setForceExpanded(false);
+          }}
           onBlur={() => setInputFocused(false)}
           placeholder="Search for a track..."
           className="bg-transparent outline-none text-sm flex-1 min-w-0 placeholder:text-gray-500"
@@ -82,6 +98,73 @@ export default function Search(
           />
         )}
       </div>
+
+      {showResults && (
+        <div className="bg-black/60 backdrop-blur-sm absolute inset-0 top-9 z-20 overflow-y-auto flex flex-col gap-1 p-2 pointer-events-auto">
+          {results?.map((track) => (
+            <SearchResultRow
+              key={track.id}
+              track={track}
+              onAdd={() => send(`enqueue:${track.id}`)}
+            />
+          ))}
+          {!loading && results?.length === 0 && (
+            <div className="text-xs text-gray-500 text-center py-6">
+              No Results
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* 4. COMPACT NOW-PLAYING FOOTER PANEL (Shows Title & Author when collapsed) */}
+      <div
+        className={cx(
+          'transition-all duration-300 ease-out z-30 flex items-center gap-3',
+          collapsed
+            ? 'absolute bottom-2 left-2 right-2 bg-black/40 backdrop-blur-md p-1.5 rounded-xl border border-white/5 pointer-events-auto'
+            : 'contents pointer-events-none',
+        )}
+      >
+        {/* ALBUM ART */}
+        <img
+          ref={albumArtRef}
+          crossOrigin="anonymous"
+          decoding="async"
+          fetchPriority="high"
+          src={coverSrc}
+          onClick={() => {
+            if (!hasQuery) {
+              // Focus search bar if query is completely empty
+              inputRef.current?.focus();
+            } else if (collapsed) {
+              setForceExpanded(true);
+            } else if (forceExpanded) {
+              setForceExpanded(false);
+            }
+          }}
+          className={cx(
+            'rounded-lg shadow-lg shadow-black/40 object-cover shrink-0 cursor-pointer pointer-events-auto',
+            collapsed
+              ? 'w-12 h-12 hover:scale-105 transition-transform duration-200'
+              : 'aspect-square w-[clamp(5rem,18vw,20rem)] hover:scale-[1.02] transition-all duration-300',
+          )}
+        />
+
+        {/* METADATA TEXT BLOCK (Only mounts/shows inside the compact collapsed footer container) */}
+        {collapsed && (
+          <div className="flex flex-col min-w-0 flex-1 pr-2 select-none animate-fade-in">
+            <span className="text-xs font-semibold text-white truncate block leading-tight">
+              {currentTrack?.title || 'Unknown Title'}
+            </span>
+            <span className="text-[10px] text-gray-400 truncate block mt-0.5 leading-none">
+              {currentTrack?.artist || 'Unknown Artist'}
+            </span>
+          </div>
+        )}
+      </div>
+
+      {/* 5. MAIN MARQUEE TEXT */}
+      {(!hasQuery || forceExpanded) && marquee}
     </div>
   );
 }
