@@ -36,7 +36,7 @@ import Marquee from '../components/marquee.tsx';
 import type { PlayerState, Track } from '../types/Types';
 import { currentTrack, useMockPlayer } from '../hooks/useMockPlayer';
 import { useImagePalette } from '../hooks/useImagePallete.ts';
-import Search from '../components/search.tsx';
+import Search from '../components/Search.tsx';
 
 // ---------------------------------------------------------------------------
 // className helper — keeps conditional Tailwind classes readable.

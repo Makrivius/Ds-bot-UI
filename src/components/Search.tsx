@@ -4,6 +4,7 @@ import { SearchResultRow, searchTracks } from './searchserver';
 import { cx } from '../tabs/MusicPlayer';
 import Icon from '../IconsManager';
 import { TbSearch, TbLoader2 } from 'react-icons/tb';
+import Marquee from './marquee';
 
 interface SearchProps {
   send: (cmd: string) => void;
@@ -59,7 +60,7 @@ export default function Search({
   }, [query, hasQuery]);
 
   return (
-    <div className="relative w-full h-full overflow-hidden flex items-center justify-center gap-4 p-6">
+    <div className="relative w-full h-full min-w-0 overflow-hidden flex items-center justify-center gap-4 p-6">
       <div
         onMouseEnter={() => setHoveringTop(true)}
         onMouseLeave={() => setHoveringTop(false)}
@@ -109,23 +110,21 @@ export default function Search({
             />
           ))}
           {!loading && results?.length === 0 && (
-            <div className="text-xs text-gray-500 text-center py-6">
+            <div className="text-md text-gray-500 text-center py-6">
               No Results
             </div>
           )}
         </div>
       )}
 
-      {/* 4. COMPACT NOW-PLAYING FOOTER PANEL (Shows Title & Author when collapsed) */}
       <div
         className={cx(
           'transition-all duration-300 ease-out z-30 flex items-center gap-3',
           collapsed
-            ? 'absolute bottom-2 left-2 right-2 bg-black/40 backdrop-blur-md p-1.5 rounded-xl border border-white/5 pointer-events-auto'
+            ? 'absolute max-w-5/12 bottom-2 left-2 right-2 bg-black/40 backdrop-blur-md p-1.5 rounded-xl border border-white/5 pointer-events-auto'
             : 'contents pointer-events-none',
         )}
       >
-        {/* ALBUM ART */}
         <img
           ref={albumArtRef}
           crossOrigin="anonymous"
@@ -134,7 +133,6 @@ export default function Search({
           src={coverSrc}
           onClick={() => {
             if (!hasQuery) {
-              // Focus search bar if query is completely empty
               inputRef.current?.focus();
             } else if (collapsed) {
               setForceExpanded(true);
@@ -150,21 +148,21 @@ export default function Search({
           )}
         />
 
-        {/* METADATA TEXT BLOCK (Only mounts/shows inside the compact collapsed footer container) */}
         {collapsed && (
           <div className="flex flex-col min-w-0 flex-1 pr-2 select-none animate-fade-in">
-            <span className="text-xs font-semibold text-white truncate block leading-tight">
-              {currentTrack?.title || 'Unknown Title'}
+            <span className="min-w-0 text-xs font-semibold text-white truncate block leading-tight">
+              <Marquee text={currentTrack?.title || 'Unknown Title'} />
             </span>
-            <span className="text-[10px] text-gray-400 truncate block mt-0.5 leading-none">
-              {currentTrack?.artist || 'Unknown Artist'}
+            <span className="min-w-0 text-[10px] text-gray-400 block mt-0.5 leading-tight">
+              <Marquee text={currentTrack?.artist || 'Unknown Artist'} />
             </span>
           </div>
         )}
       </div>
 
-      {/* 5. MAIN MARQUEE TEXT */}
-      {(!hasQuery || forceExpanded) && marquee}
+      {(!hasQuery || forceExpanded) && (
+        <div className="flex-1 min-w-0">{marquee}</div>
+      )}
     </div>
   );
 }

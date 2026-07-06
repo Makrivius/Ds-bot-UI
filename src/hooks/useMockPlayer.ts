@@ -15,7 +15,7 @@ const INITIAL: PlayerState = {
     { id: 0, title: 'Invisible', artist: 'Duran Duran', durationMs: 300000 },
     {
       id: 1,
-      title: 'Dream in drive',
+      title: 'Dream in drive aoiwhdaoiwdhaoi',
       artist: 'The Oral Cigarettes',
       durationMs: 250000,
     },
