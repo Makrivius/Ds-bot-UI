@@ -1,5 +1,6 @@
 export interface Track {
   id: number;
+  artwork?: { low: string; high: string };
   title: string;
   artist: string;
   durationMs: number;

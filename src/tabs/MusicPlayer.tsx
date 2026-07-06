@@ -252,6 +252,8 @@ function SortableTrack({
     isDragging,
   } = useSortable({ id: track.id });
 
+  const [loaded, setLoaded] = useState(false);
+
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
@@ -270,7 +272,7 @@ function SortableTrack({
       {...listeners}
       onClick={onJump}
       className={cx(
-        'flex items-center gap-3 p-2 rounded-lg cursor-pointer select-none transition-colors border',
+        'flex items-center gap-2 p-2 rounded-lg cursor-pointer select-none transition-colors border',
         isDragging && 'opacity-50',
         isCurrent
           ? 'bg-(--color-primary)/10 border-[color-mix(in_oklab,var(--color-secondary)_70%,var(--color-primary))] text-white'
@@ -281,11 +283,26 @@ function SortableTrack({
         {isCurrent ? (
           <Icon icon={TbPlayerPlayFilled} />
         ) : (
-          <span className="text-xs text-gray-400 w-4 shrink-0">
+          <span className="text-xs text-gray-400 leading-none">
             {index + 1}
           </span>
         )}
       </span>
+      <div className="w-8 h-8 shrink-0 rounded-md bg-white/5 overflow-hidden">
+        <img
+          width={32}
+          height={32}
+          loading="lazy"
+          decoding="async"
+          src={track.artwork?.low}
+          srcSet={`${track.artwork?.low} 1x, ${track.artwork?.high} 2x`}
+          onLoad={() => setLoaded(true)}
+          className={cx(
+            'w-full h-full object-cover transition-opacity duration-300',
+            loaded ? 'opacity-100' : 'opacity-0',
+          )}
+        />
+      </div>
       <div className="flex-1 min-w-0">
         <div className="text-sm truncate">{track.title}</div>
         <div className="text-xs text-gray-400 truncate">{track.artist}</div>
@@ -371,7 +388,7 @@ export default function MusicPlayer() {
 
   return (
     <div
-      className="MusicPlayer relative p-6 grid grid-cols-[3fr_1fr] gap-4 h-full min-w-0 overflow-hidden"
+      className="MusicPlayer relative p-6 grid grid-cols-[2fr_1fr] gap-3 h-full min-w-0 overflow-hidden"
       style={
         {
           '--color-primary': palette.primary,
