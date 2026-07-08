@@ -12,14 +12,27 @@ const INITIAL: PlayerState = {
   repeat: 'off',
   currentIndex: 0,
   queue: [
-    { id: 0, title: 'Invisible', artist: 'Duran Duran', durationMs: 300000 },
     {
-      id: 1,
-      title: 'Dream in drive aoiwhdaoiwdhaoi',
-      artist: 'The Oral Cigarettes',
-      durationMs: 250000,
+      id: 'awda',
+      title: 'Invisible',
+      author: 'Duran Duran',
+      durationMs: 300000,
+      artwork: null,
     },
-    { id: 2, title: 'In this hell', artist: 'VAMPS', durationMs: 200000 },
+    {
+      id: 'kowor',
+      title: 'Dream in drive',
+      author: 'The Oral Cigarettes',
+      durationMs: 250000,
+      artwork: null,
+    },
+    {
+      id: 'lloapao',
+      title: 'In this hell',
+      author: 'VAMPS',
+      durationMs: 200000,
+      artwork: null,
+    },
   ],
 };
 
@@ -114,7 +127,7 @@ export function useMockPlayer(): [PlayerState, (cmd: string) => void] {
       }
 
       if (cmd.startsWith('reorder:')) {
-        const ids: number[] = JSON.parse(cmd.slice(8));
+        const ids: String[] = JSON.parse(cmd.slice(8));
         const reordered = ids
           .map((id) => s.queue.find((t) => t.id === id))
           .filter(Boolean) as typeof s.queue;

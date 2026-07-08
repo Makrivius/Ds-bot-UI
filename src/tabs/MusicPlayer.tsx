@@ -33,10 +33,11 @@ import {
 
 import Icon from '../IconsManager';
 import Marquee from '../components/marquee.tsx';
-import type { PlayerState, Track } from '../types/Types';
-import { currentTrack, useMockPlayer } from '../hooks/useMockPlayer';
-import { useImagePalette } from '../hooks/useImagePallete.ts';
+import { currentTrack, type PlayerState, type TrackDTO } from '../types/Types';
+import { useImagePalette } from '../hooks/useImagePalette.ts';
 import Search from '../components/Search.tsx';
+import { useAdaptiveImage } from '../hooks/useAdaptiveImage.ts';
+import { useWsPlayer } from '../hooks/useWsPlayer.ts';
 
 // ---------------------------------------------------------------------------
 // className helper — keeps conditional Tailwind classes readable.
@@ -59,6 +60,7 @@ function MusicPlayerInfo({
   send: (cmd: string) => void;
   albumArtRef: React.RefObject<HTMLImageElement | null>;
 }) {
+  const heroSrc = useAdaptiveImage(currentTrack(state)?.artwork);
   return (
     <div className="min-w-0 flex flex-col gap-4">
       <div className="flex-1 flex flex-col gap-4 min-h-0">
@@ -80,13 +82,13 @@ function MusicPlayerInfo({
           <Search
             send={send}
             albumArtRef={albumArtRef}
-            coverSrc="https://www.shutterstock.com/image-photo/background-two-vertical-rectangles-red-260nw-1836360016.jpg"
+            coverSrc={heroSrc}
             currentTrack={currentTrack(state)}
             marquee={
               <Marquee
                 text={
                   currentTrack(state)
-                    ? `${currentTrack(state)?.title} - ${currentTrack(state)?.artist ?? 'Unknown artist'}`
+                    ? `${currentTrack(state)?.title} - ${currentTrack(state)?.author ?? 'Unknown artist'}`
                     : 'Nothing playing'
                 }
               />
@@ -192,7 +194,7 @@ function MusicPlayerControls({
       className={cx(PANEL, 'flex items-center justify-center gap-1 px-4 py-3')}
     >
       <button
-        onClick={() => send('shuffle')}
+        onClick={() => send('shuffle:')}
         aria-pressed={state.shuffle}
         className={toggleButton(state.shuffle)}
       >
@@ -200,7 +202,7 @@ function MusicPlayerControls({
       </button>
 
       <button
-        onClick={() => send('prev')}
+        onClick={() => send('prev:')}
         disabled={state.positionMs < 3000 && state.currentIndex === 0}
         className="p-2 rounded-full text-gray-300 active:scale-85 hover:text-white hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-primary)/60 disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors"
       >
@@ -208,14 +210,14 @@ function MusicPlayerControls({
       </button>
 
       <button
-        onClick={() => send(state.paused ? 'play' : 'pause')}
+        onClick={() => send(state.paused ? 'resume:' : 'pause:')}
         className="p-3 rounded-full text-(--color-on-primary) bg-(--color-primary) hover:brightness-110 hover:scale-115 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-primary)/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black transition-all duration-150"
       >
         <Icon icon={state.paused ? TbPlayerPlayFilled : TbPlayerPauseFilled} />
       </button>
 
       <button
-        onClick={() => send('next')}
+        onClick={() => send('next:')}
         disabled={state.currentIndex === state.queue.length - 1}
         className="p-2 rounded-full text-gray-300 active:scale-85 hover:text-white hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-primary)/60 disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors"
       >
@@ -223,7 +225,7 @@ function MusicPlayerControls({
       </button>
 
       <button
-        onClick={() => send('repeat')}
+        onClick={() => send('repeat:')}
         className={toggleButton(repeatIsActive)}
       >
         <Icon icon={repeatIcon} />
@@ -238,7 +240,7 @@ function SortableTrack({
   isCurrent,
   onJump,
 }: {
-  track: Track;
+  track: TrackDTO;
   index: number;
   isCurrent: boolean;
   onJump: () => void;
@@ -264,6 +266,7 @@ function SortableTrack({
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   };
 
+  const heroSrc = useAdaptiveImage(track.artwork);
   return (
     <div
       ref={setNodeRef}
@@ -295,7 +298,7 @@ function SortableTrack({
           loading="lazy"
           decoding="async"
           src={track.artwork?.low}
-          srcSet={`${track.artwork?.low} 1x, ${track.artwork?.high} 2x`}
+          srcSet={heroSrc}
           onLoad={() => setLoaded(true)}
           className={cx(
             'w-full h-full object-cover transition-opacity duration-300',
@@ -305,7 +308,7 @@ function SortableTrack({
       </div>
       <div className="flex-1 min-w-0">
         <div className="text-sm truncate">{track.title}</div>
-        <div className="text-xs text-gray-400 truncate">{track.artist}</div>
+        <div className="text-xs text-gray-400 truncate">{track.author}</div>
       </div>
       <span className="text-xs text-gray-400 shrink-0">
         {fmt(track.durationMs)}
@@ -381,7 +384,7 @@ function MusicPlayerQueue({
 }
 
 export default function MusicPlayer() {
-  const [state, send] = useMockPlayer();
+  const [state, send] = useWsPlayer('1021059231165710376');
 
   const albumArtRef = useRef<HTMLImageElement>(null);
   const palette = useImagePalette(albumArtRef);

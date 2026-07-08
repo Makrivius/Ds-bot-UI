@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import type { Track } from '../types/Types';
+import type { TrackDTO } from '../types/Types';
 import { SearchResultRow, searchTracks } from './searchserver';
 import { cx } from '../tabs/MusicPlayer';
 import Icon from '../IconsManager';
@@ -9,9 +9,9 @@ import Marquee from './marquee';
 interface SearchProps {
   send: (cmd: string) => void;
   albumArtRef: RefObject<HTMLImageElement | null>;
-  coverSrc: string;
+  coverSrc: string | undefined;
   marquee: React.ReactNode;
-  currentTrack?: Track | null;
+  currentTrack?: TrackDTO | null;
 }
 
 export default function Search({
@@ -22,7 +22,7 @@ export default function Search({
   currentTrack,
 }: SearchProps) {
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState<Track[]>();
+  const [results, setResults] = useState<TrackDTO[]>();
   const [loading, setLoading] = useState(false);
   const [hoveringTop, setHoveringTop] = useState(false);
   const [inputFocused, setInputFocused] = useState(false);
@@ -154,7 +154,7 @@ export default function Search({
               <Marquee text={currentTrack?.title || 'Unknown Title'} />
             </span>
             <span className="min-w-0 text-[10px] text-gray-400 block mt-0.5 leading-tight">
-              <Marquee text={currentTrack?.artist || 'Unknown Artist'} />
+              <Marquee text={currentTrack?.author || 'Unknown Artist'} />
             </span>
           </div>
         )}
