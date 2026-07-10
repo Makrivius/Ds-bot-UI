@@ -28,9 +28,8 @@ export const initialPlayerState: PlayerState = {
   queue: [],
   currentIndex: -1,
 };
-export type PlayCommand =
-  | { type: 'play' | 'pause' | 'next' | 'prev' | 'shuffle' | 'repeat' }
-  | { type: 'seek'; positionMs: number };
+export type Command = { type: string; [key: string]: string | number };
+
 export function currentTrack(state: PlayerState): TrackDTO | undefined {
   return state.queue[state.currentIndex];
 }

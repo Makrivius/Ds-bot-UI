@@ -1,16 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
-import { initialPlayerState, type PlayerState } from '../types/Types';
+import {
+  initialPlayerState,
+  type Command,
+  type PlayerState,
+} from '../types/Types';
 
 const RECONNECT_DELAY_MS = 1500;
 
 export function useWsPlayer(
   guildId: string,
-): [PlayerState, (cmd: string) => void] {
+): [PlayerState, (cmd: Command) => void] {
   const [state, setState] = useState<PlayerState>(initialPlayerState);
   const wsRef = useRef<WebSocket | null>(null);
 
   useEffect(() => {
-    let torndown = false;
+    let tornDown = false;
     let reconnectTimer: ReturnType<typeof setTimeout>;
 
     function connect() {
@@ -28,7 +32,7 @@ export function useWsPlayer(
         if (wsRef.current === ws) {
           wsRef.current = null;
         }
-        if (!torndown) {
+        if (!tornDown) {
           reconnectTimer = setTimeout(connect, RECONNECT_DELAY_MS);
         }
       };
@@ -47,21 +51,21 @@ export function useWsPlayer(
     start();
 
     return () => {
-      torndown = true;
+      tornDown = true;
       clearTimeout(reconnectTimer);
       window.removeEventListener('load', connect);
       wsRef.current?.close();
     };
   }, [guildId]);
 
-  const send = (cmd: string) => {
+  const send = (cmd: Command) => {
     console.log(
       wsRef.current,
       wsRef.current?.readyState === WebSocket.OPEN,
       cmd,
     );
     if (wsRef.current?.readyState === WebSocket.OPEN) {
-      wsRef.current.send(cmd);
+      wsRef.current.send(JSON.stringify(cmd));
     }
   };
 

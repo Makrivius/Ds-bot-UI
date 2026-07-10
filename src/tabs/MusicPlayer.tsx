@@ -33,7 +33,12 @@ import {
 
 import Icon from '../IconsManager';
 import Marquee from '../components/marquee.tsx';
-import { currentTrack, type PlayerState, type TrackDTO } from '../types/Types';
+import {
+  currentTrack,
+  type Command,
+  type PlayerState,
+  type TrackDTO,
+} from '../types/Types';
 import { useImagePalette } from '../hooks/useImagePalette.ts';
 import Search from '../components/Search.tsx';
 import { useAdaptiveImage } from '../hooks/useAdaptiveImage.ts';
@@ -57,7 +62,7 @@ function MusicPlayerInfo({
   albumArtRef,
 }: {
   state: PlayerState;
-  send: (cmd: string) => void;
+  send: (cmd: Command) => void;
   albumArtRef: React.RefObject<HTMLImageElement | null>;
 }) {
   const heroSrc = useAdaptiveImage(currentTrack(state)?.artwork);
@@ -117,7 +122,7 @@ function Timeline({
   position: number;
   duration: number;
   paused: boolean;
-  send: (cmd: string) => void;
+  send: (cmd: Command) => void;
 }) {
   const [localPosition, setLocalPosition] = useState<number>(position);
   const [dragging, setDragging] = useState(false);
@@ -150,7 +155,10 @@ function Timeline({
         onMouseDown={() => setDragging(true)}
         onMouseUp={(e) => {
           setDragging(false);
-          send(`seek:${(e.target as HTMLInputElement).value}`);
+          send({
+            type: 'seek',
+            positionMs: (e.target as HTMLInputElement).value,
+          });
         }}
         className="w-full accent-(--color-primary)"
       />
@@ -167,7 +175,7 @@ function MusicPlayerControls({
   send,
 }: {
   state: PlayerState;
-  send: (cmd: string) => void;
+  send: (cmd: Command) => void;
 }) {
   const repeatIcon =
     state.repeat === 'track'
@@ -194,7 +202,7 @@ function MusicPlayerControls({
       className={cx(PANEL, 'flex items-center justify-center gap-1 px-4 py-3')}
     >
       <button
-        onClick={() => send('shuffle:')}
+        onClick={() => send({ type: 'shuffle' })}
         aria-pressed={state.shuffle}
         className={toggleButton(state.shuffle)}
       >
@@ -202,7 +210,7 @@ function MusicPlayerControls({
       </button>
 
       <button
-        onClick={() => send('prev:')}
+        onClick={() => send({ type: 'prev' })}
         disabled={state.positionMs < 3000 && state.currentIndex === 0}
         className="p-2 rounded-full text-gray-300 active:scale-85 hover:text-white hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-primary)/60 disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors"
       >
@@ -210,14 +218,14 @@ function MusicPlayerControls({
       </button>
 
       <button
-        onClick={() => send(state.paused ? 'resume:' : 'pause:')}
+        onClick={() => send({ type: state.paused ? 'resume' : 'pause' })}
         className="p-3 rounded-full text-(--color-on-primary) bg-(--color-primary) hover:brightness-110 hover:scale-115 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-primary)/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black transition-all duration-150"
       >
         <Icon icon={state.paused ? TbPlayerPlayFilled : TbPlayerPauseFilled} />
       </button>
 
       <button
-        onClick={() => send('next:')}
+        onClick={() => send({ type: 'next' })}
         disabled={state.currentIndex === state.queue.length - 1}
         className="p-2 rounded-full text-gray-300 active:scale-85 hover:text-white hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-primary)/60 disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors"
       >
@@ -225,7 +233,7 @@ function MusicPlayerControls({
       </button>
 
       <button
-        onClick={() => send('repeat:')}
+        onClick={() => send({ type: 'repeat' })}
         className={toggleButton(repeatIsActive)}
       >
         <Icon icon={repeatIcon} />
@@ -322,7 +330,7 @@ function MusicPlayerQueue({
   send,
 }: {
   state: PlayerState;
-  send: (cmd: string) => void;
+  send: (cmd: Command) => void;
 }) {
   const [queue, setQueue] = useState(state.queue);
 
@@ -345,7 +353,10 @@ function MusicPlayerQueue({
     const reordered = arrayMove(queue, oldIndex, newIndex);
 
     setQueue(reordered);
-    send(`reorder:${JSON.stringify(reordered.map((t) => t.id))}`);
+    send({
+      type: 'reorder',
+      trackIds: JSON.stringify(reordered.map((t) => t.id)),
+    });
   }
 
   return (
@@ -373,7 +384,7 @@ function MusicPlayerQueue({
                 track={track}
                 index={i}
                 isCurrent={i === state.currentIndex}
-                onJump={() => send(`jump:${i}`)}
+                onJump={() => send({ type: 'jump', index: i })}
               />
             ))}
           </SortableContext>

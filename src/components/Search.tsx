@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import type { TrackDTO } from '../types/Types';
+import type { Command, TrackDTO } from '../types/Types';
 import { SearchResultRow, searchTracks } from './searchserver';
 import { cx } from '../tabs/MusicPlayer';
 import Icon from '../IconsManager';
@@ -7,7 +7,7 @@ import { TbSearch, TbLoader2 } from 'react-icons/tb';
 import Marquee from './marquee';
 
 interface SearchProps {
-  send: (cmd: string) => void;
+  send: (cmd: Command) => void;
   albumArtRef: RefObject<HTMLImageElement | null>;
   coverSrc: string | undefined;
   marquee: React.ReactNode;
@@ -106,7 +106,7 @@ export default function Search({
             <SearchResultRow
               key={track.id}
               track={track}
-              onAdd={() => send(`enqueue:${track.id}`)}
+              onAdd={() => send({ type: 'enqueue', trackId: track.id })}
             />
           ))}
           {!loading && results?.length === 0 && (

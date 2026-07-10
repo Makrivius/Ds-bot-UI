@@ -13,21 +13,21 @@ const INITIAL: PlayerState = {
   currentIndex: 0,
   queue: [
     {
-      id: 'awda',
+      id: 'id1',
       title: 'Invisible',
       author: 'Duran Duran',
       durationMs: 300000,
       artwork: null,
     },
     {
-      id: 'kowor',
+      id: 'id2',
       title: 'Dream in drive',
       author: 'The Oral Cigarettes',
       durationMs: 250000,
       artwork: null,
     },
     {
-      id: 'lloapao',
+      id: 'id3',
       title: 'In this hell',
       author: 'VAMPS',
       durationMs: 200000,
@@ -79,7 +79,7 @@ export function useMockPlayer(): [PlayerState, (cmd: string) => void] {
       if (cmd === 'pause') return { ...s, paused: true };
 
       if (cmd === 'shuffle') {
-        console.log(!s.shuffle); // mi bamba
+        console.log(!s.shuffle);
 
         return { ...s, shuffle: !s.shuffle };
       }
@@ -87,7 +87,7 @@ export function useMockPlayer(): [PlayerState, (cmd: string) => void] {
       if (cmd === 'repeat') {
         console.log(
           s.repeat === 'off' ? 'track' : s.repeat === 'track' ? 'queue' : 'off',
-        ); //mi bamba
+        );
 
         return {
           ...s,
