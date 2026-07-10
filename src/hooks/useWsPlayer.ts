@@ -22,7 +22,10 @@ export function useWsPlayer(
         `ws://localhost:8080/?guildId=${encodeURIComponent(guildId)}`,
       );
 
-      ws.onmessage = (e) => setState(JSON.parse(e.data));
+      ws.onmessage = (e) => {
+        console.log(JSON.parse(e.data));
+        setState(JSON.parse(e.data));
+      };
 
       ws.onerror = (e) => {
         console.error('WS error', e);

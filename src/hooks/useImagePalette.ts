@@ -127,10 +127,9 @@ function extractPalette(img: HTMLImageElement): Palette {
 
 export function useImagePalette(
   imgRef: RefObject<HTMLImageElement | null>,
+  src: string | undefined,
 ): Palette {
   const [palette, setPalette] = useState<Palette>(fallback());
-
-  const src = imgRef.current?.src ?? null;
 
   useEffect(() => {
     const img = imgRef.current;

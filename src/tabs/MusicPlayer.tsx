@@ -60,12 +60,13 @@ function MusicPlayerInfo({
   state,
   send,
   albumArtRef,
+  heroSrc,
 }: {
   state: PlayerState;
   send: (cmd: Command) => void;
   albumArtRef: React.RefObject<HTMLImageElement | null>;
+  heroSrc: string | undefined;
 }) {
-  const heroSrc = useAdaptiveImage(currentTrack(state)?.artwork);
   return (
     <div className="min-w-0 flex flex-col gap-4">
       <div className="flex-1 flex flex-col gap-4 min-h-0">
@@ -397,8 +398,14 @@ function MusicPlayerQueue({
 export default function MusicPlayer() {
   const [state, send] = useWsPlayer('1021059231165710376');
 
+  // Sample DELETE
+  useEffect(() => {
+    console.log('STATE CHANGED', state);
+  }, [state]);
+
   const albumArtRef = useRef<HTMLImageElement>(null);
-  const palette = useImagePalette(albumArtRef);
+  const heroSrc = useAdaptiveImage(currentTrack(state)?.artwork);
+  const palette = useImagePalette(albumArtRef, heroSrc);
 
   return (
     <div
@@ -421,7 +428,12 @@ export default function MusicPlayer() {
       }
     >
       {/* Left — player side */}
-      <MusicPlayerInfo state={state} send={send} albumArtRef={albumArtRef} />
+      <MusicPlayerInfo
+        state={state}
+        send={send}
+        albumArtRef={albumArtRef}
+        heroSrc={heroSrc}
+      />
       {/* Right — queue side */}
       <MusicPlayerQueue state={state} send={send} />
     </div>

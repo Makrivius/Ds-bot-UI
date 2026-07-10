@@ -28,7 +28,14 @@ export function useAdaptiveImage(
 
     preload.onload = () => {
       clearTimeout(timer);
-      if (!cancelled && !timedOut) {
+      if (cancelled) return;
+
+      if (preload.naturalWidth === 120) {
+        triggerFallback();
+        return;
+      }
+
+      if (!timedOut) {
         setSrc(primaryTarget);
       }
     };
@@ -36,13 +43,16 @@ export function useAdaptiveImage(
     preload.onerror = () => {
       clearTimeout(timer);
       if (cancelled) return;
+      triggerFallback();
+    };
 
+    function triggerFallback() {
       if (primaryTarget === high && highDef && highDef !== low) {
         setSrc(highDef);
       } else {
         setSrc(low);
       }
-    };
+    }
 
     preload.src = primaryTarget;
 
