@@ -43,6 +43,7 @@ import { useImagePalette } from '../hooks/useImagePalette.ts';
 import Search from '../components/Search.tsx';
 import { useAdaptiveImage } from '../hooks/useAdaptiveImage.ts';
 import { useWsPlayer } from '../hooks/useWsPlayer.ts';
+import { useLiveElapsed } from '../hooks/useLiveElapsed.ts';
 
 // ---------------------------------------------------------------------------
 // className helper — keeps conditional Tailwind classes readable.
@@ -67,6 +68,8 @@ function MusicPlayerInfo({
   albumArtRef: React.RefObject<HTMLImageElement | null>;
   heroSrc: string | undefined;
 }) {
+  const liveElapsed = useLiveElapsed(state.positionMs, state.paused);
+
   return (
     <div className="min-w-0 flex flex-col gap-4">
       <div className="flex-1 flex flex-col gap-4 min-h-0">
@@ -103,12 +106,16 @@ function MusicPlayerInfo({
         </div>
 
         <Timeline
-          position={state.positionMs}
+          position={liveElapsed}
           duration={currentTrack(state)?.durationMs ?? 0}
           paused={state.paused}
           send={send}
         />
-        <MusicPlayerControls state={state} send={send} />
+        <MusicPlayerControls
+          state={state}
+          liveElapsed={liveElapsed}
+          send={send}
+        />
       </div>
     </div>
   );
@@ -117,7 +124,6 @@ function MusicPlayerInfo({
 function Timeline({
   position,
   duration,
-  paused,
   send,
 }: {
   position: number;
@@ -131,14 +137,6 @@ function Timeline({
   useEffect(() => {
     if (!dragging) setLocalPosition(position);
   }, [position, dragging]);
-
-  useEffect(() => {
-    if (paused || dragging) return;
-    const t = setInterval(() => {
-      setLocalPosition((p) => Math.min(p + 1000, duration));
-    }, 1000);
-    return () => clearInterval(t);
-  }, [paused, dragging, duration]);
 
   const fmt = (ms: number) => {
     const s = Math.floor(ms / 1000);
@@ -173,9 +171,11 @@ function Timeline({
 
 function MusicPlayerControls({
   state,
+  liveElapsed,
   send,
 }: {
   state: PlayerState;
+  liveElapsed: number;
   send: (cmd: Command) => void;
 }) {
   const repeatIcon =
@@ -212,7 +212,7 @@ function MusicPlayerControls({
 
       <button
         onClick={() => send({ type: 'prev' })}
-        disabled={state.positionMs < 3000 && state.currentIndex === 0}
+        disabled={liveElapsed < 3000 && state.currentIndex === 0}
         className="p-2 rounded-full text-gray-300 active:scale-85 hover:text-white hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-primary)/60 disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors"
       >
         <Icon icon={TbPlayerSkipBackFilled} />
