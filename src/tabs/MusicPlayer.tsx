@@ -68,7 +68,10 @@ function MusicPlayerInfo({
   albumArtRef: React.RefObject<HTMLImageElement | null>;
   heroSrc: string | undefined;
 }) {
-  const liveElapsed = useLiveElapsed(state.positionMs, state.paused);
+  const [liveElapsed, registerSeek] = useLiveElapsed(
+    state.positionMs,
+    state.paused,
+  );
 
   return (
     <div className="min-w-0 flex flex-col gap-4">
@@ -108,8 +111,8 @@ function MusicPlayerInfo({
         <Timeline
           position={liveElapsed}
           duration={currentTrack(state)?.durationMs ?? 0}
-          paused={state.paused}
           send={send}
+          onSeek={registerSeek}
         />
         <MusicPlayerControls
           state={state}
@@ -124,30 +127,19 @@ function MusicPlayerInfo({
 function Timeline({
   position,
   duration,
-  paused,
   send,
+  onSeek,
 }: {
   position: number;
   duration: number;
-  paused: boolean;
   send: (cmd: Command) => void;
+  onSeek: (ms: number) => void;
 }) {
   const [localPosition, setLocalPosition] = useState<number>(position);
   const [dragging, setDragging] = useState(false);
-  const pendingSeekRef = useRef<number | null>(null);
 
   useEffect(() => {
-    if (dragging) return;
-
-    if (pendingSeekRef.current !== null) {
-      // ignore stale server updates until the real post-seek value arrives
-      // "arrived" = server's position is within ~1.5s of what we asked for
-      const closeEnough = Math.abs(position - pendingSeekRef.current) < 1500;
-      if (!closeEnough) return;
-      pendingSeekRef.current = null;
-    }
-
-    setLocalPosition(position);
+    if (!dragging) setLocalPosition(position);
   }, [position, dragging]);
 
   const fmt = (ms: number) => {
@@ -167,8 +159,8 @@ function Timeline({
         onMouseUp={(e) => {
           const seekTo = Number((e.target as HTMLInputElement).value);
           setDragging(false);
-          setLocalPosition(seekTo); // show it immediately, optimistic
-          pendingSeekRef.current = seekTo; // and remember we're waiting for confirmation
+          setLocalPosition(seekTo);
+          onSeek(seekTo);
           send({ type: 'seek', positionMs: seekTo });
         }}
         className="w-full accent-(--color-primary)"

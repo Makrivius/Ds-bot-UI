@@ -23,6 +23,7 @@ export function useWsPlayer(
       );
 
       ws.onmessage = (e) => {
+        console.log('FROM SERVER:', JSON.parse(e.data));
         setState(JSON.parse(e.data));
       };
 
