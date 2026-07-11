@@ -71,6 +71,7 @@ function MusicPlayerInfo({
   const [liveElapsed, registerSeek] = useLiveElapsed(
     state.positionMs,
     state.paused,
+    state.queue[state.currentIndex]?.queueId ?? null,
   );
 
   return (
