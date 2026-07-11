@@ -23,7 +23,6 @@ export function useWsPlayer(
       );
 
       ws.onmessage = (e) => {
-        console.log(JSON.parse(e.data));
         setState(JSON.parse(e.data));
       };
 
@@ -62,11 +61,11 @@ export function useWsPlayer(
   }, [guildId]);
 
   const send = (cmd: Command) => {
-    console.log(
-      wsRef.current,
-      wsRef.current?.readyState === WebSocket.OPEN,
-      cmd,
-    );
+    // console.log(
+    //   wsRef.current,
+    //   wsRef.current?.readyState === WebSocket.OPEN,
+    //   cmd,
+    // );
     if (wsRef.current?.readyState === WebSocket.OPEN) {
       wsRef.current.send(JSON.stringify(cmd));
     }

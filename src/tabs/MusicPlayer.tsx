@@ -80,7 +80,7 @@ function MusicPlayerInfo({
           )}
         >
           <div className="text-sm font-medium truncate">
-            #{state.channelName ?? 'Not playing'}
+            {state.channelName ?? 'Not playing'}
           </div>
           <button className="text-gray-300 shrink-0 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-primary)/60 rounded-full transition-colors">
             <Icon icon={TbDots} />
@@ -124,6 +124,7 @@ function MusicPlayerInfo({
 function Timeline({
   position,
   duration,
+  paused,
   send,
 }: {
   position: number;
@@ -133,9 +134,20 @@ function Timeline({
 }) {
   const [localPosition, setLocalPosition] = useState<number>(position);
   const [dragging, setDragging] = useState(false);
+  const pendingSeekRef = useRef<number | null>(null);
 
   useEffect(() => {
-    if (!dragging) setLocalPosition(position);
+    if (dragging) return;
+
+    if (pendingSeekRef.current !== null) {
+      // ignore stale server updates until the real post-seek value arrives
+      // "arrived" = server's position is within ~1.5s of what we asked for
+      const closeEnough = Math.abs(position - pendingSeekRef.current) < 1500;
+      if (!closeEnough) return;
+      pendingSeekRef.current = null;
+    }
+
+    setLocalPosition(position);
   }, [position, dragging]);
 
   const fmt = (ms: number) => {
@@ -153,11 +165,11 @@ function Timeline({
         onChange={(e) => setLocalPosition(Number(e.target.value))}
         onMouseDown={() => setDragging(true)}
         onMouseUp={(e) => {
+          const seekTo = Number((e.target as HTMLInputElement).value);
           setDragging(false);
-          send({
-            type: 'seek',
-            positionMs: (e.target as HTMLInputElement).value,
-          });
+          setLocalPosition(seekTo); // show it immediately, optimistic
+          pendingSeekRef.current = seekTo; // and remember we're waiting for confirmation
+          send({ type: 'seek', positionMs: seekTo });
         }}
         className="w-full accent-(--color-primary)"
       />
