@@ -5,6 +5,7 @@ export interface Artwork {
 }
 export interface TrackDTO {
   id: string;
+  queueId: string;
   title: string;
   author: string;
   durationMs: number;

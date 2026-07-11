@@ -265,7 +265,7 @@ function SortableTrack({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: track.id });
+  } = useSortable({ id: track.queueId });
 
   const [loaded, setLoaded] = useState(false);
 
@@ -353,14 +353,14 @@ function MusicPlayerQueue({
     const { active, over } = event;
     if (!over || active.id === over.id) return;
 
-    const oldIndex = queue.findIndex((t) => t.id === active.id);
-    const newIndex = queue.findIndex((t) => t.id === over.id);
+    const oldIndex = queue.findIndex((t) => t.queueId === active.id);
+    const newIndex = queue.findIndex((t) => t.queueId === over.id);
     const reordered = arrayMove(queue, oldIndex, newIndex);
 
     setQueue(reordered);
     send({
       type: 'reorder',
-      trackIds: JSON.stringify(reordered.map((t) => t.id)),
+      trackIds: JSON.stringify(reordered.map((t) => t.queueId)),
     });
   }
 
@@ -380,12 +380,12 @@ function MusicPlayerQueue({
           modifiers={[restrictToVerticalAxis]}
         >
           <SortableContext
-            items={queue.map((t) => t.id)}
+            items={queue.map((t) => t.queueId)}
             strategy={verticalListSortingStrategy}
           >
             {queue.map((track, i) => (
               <SortableTrack
-                key={track.id}
+                key={track.queueId}
                 track={track}
                 index={i}
                 isCurrent={i === state.currentIndex}
