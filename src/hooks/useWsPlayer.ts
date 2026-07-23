@@ -30,6 +30,9 @@ export function useWsPlayer(
         routeWsMessage(JSON.parse(e.data), {
           setPlayerState: setState,
           setSearchResults: (r) => setSearchResults(r.results),
+          setSearchError: function (message: string): void {
+            console.log('Search error! ', message);
+          },
         });
       };
 
