@@ -35,6 +35,11 @@ export default function Search({
   const requestId = useRef(0);
 
   const hasQuery = query.trim().length > 0;
+  function handleSearchSubmit() {
+    if (!hasQuery) return;
+    setLoading(true);
+    searchQuery(send, query.trim());
+  }
 
   const {
     setHoveringTop,
@@ -47,13 +52,8 @@ export default function Search({
   } = useSearchPanelState(hasQuery);
 
   useEffect(() => {
-    if (!hasQuery) {
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    searchQuery(send, query.trim());
-  }, [query, hasQuery, send]);
+    if (!hasQuery) setLoading(false);
+  }, [hasQuery]);
 
   useEffect(() => {
     setLoading(false);
@@ -101,7 +101,13 @@ export default function Search({
           onBlur={() => setInputFocused(false)}
           placeholder="Search for a track..."
           className="bg-transparent outline-none text-sm flex-1 min-w-0 placeholder:text-gray-500"
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') handleSearchSubmit();
+          }}
         />
+        <button onClick={handleSearchSubmit}>
+          <Icon icon={TbSearch} />
+        </button>
         {loading && (
           <Icon
             icon={TbLoader2}
