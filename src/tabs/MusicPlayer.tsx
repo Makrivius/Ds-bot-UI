@@ -39,6 +39,7 @@ import {
   type PlayerState,
   type TrackDTO,
 } from '../types/Types';
+import { fmt } from '../utils/time.ts';
 import { useImagePalette } from '../hooks/useImagePalette.ts';
 import Search from '../components/Search.tsx';
 import { useAdaptiveImage } from '../hooks/useAdaptiveImage.ts';
@@ -142,11 +143,6 @@ function Timeline({
   useEffect(() => {
     if (!dragging) setLocalPosition(position);
   }, [position, dragging]);
-
-  const fmt = (ms: number) => {
-    const s = Math.floor(ms / 1000);
-    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-  };
 
   return (
     <div className="w-full relative z-10">
@@ -273,11 +269,6 @@ function SortableTrack({
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
-  };
-
-  const fmt = (ms: number) => {
-    const s = Math.floor(ms / 1000);
-    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   };
 
   const heroSrc = useAdaptiveImage(track.artwork);
