@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { Command, TrackDTO } from '../types/Types';
 import { SearchResultRow } from './SearchResultRow';
-import { cx } from '../tabs/MusicPlayer';
+import { cx } from '../utils/utils';
 import Icon from '../IconsManager';
 import { TbSearch, TbLoader2 } from 'react-icons/tb';
 import { useSearchPanelState } from '../hooks/useSearchPanelState';

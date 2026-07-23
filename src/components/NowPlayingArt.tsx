@@ -1,6 +1,6 @@
 import type { RefObject } from 'react';
 import type { TrackDTO } from '../types/Types';
-import { cx } from '../tabs/MusicPlayer';
+import { cx } from '../utils/utils';
 import Marquee from './marquee';
 
 interface NowPlayingArtProps {
