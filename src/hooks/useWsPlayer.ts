@@ -24,6 +24,7 @@ export function useWsPlayer(
 
       ws.onmessage = (e) => {
         console.log('FROM SERVER:', JSON.parse(e.data));
+        if (e.data === 'searchResults') return;
         setState(JSON.parse(e.data));
       };
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { Command, TrackDTO } from '../types/Types';
-import { SearchResultRow, searchTracks } from './searchserver';
+import { SearchResultRow } from './searchserver';
 import { cx } from '../tabs/MusicPlayer';
 import Icon from '../IconsManager';
 import { TbSearch, TbLoader2 } from 'react-icons/tb';
@@ -12,6 +12,18 @@ interface SearchProps {
   coverSrc: string | undefined;
   marquee: React.ReactNode;
   currentTrack?: TrackDTO | null;
+}
+
+function searchQuery(send: (cmd: Command) => void, query: string) {
+  send({ type: 'search', requestId: '0', query: query });
+}
+
+export function getSearchResults(data: any) {
+  const results: TrackDTO[] = data.results;
+
+  return results.filter((t) =>
+    `${t.title} ${t.author}`.toLowerCase().includes(data.toLowerCase()),
+  );
 }
 
 export default function Search({
@@ -48,15 +60,16 @@ export default function Search({
       return;
     }
     setLoading(true);
-    const thisRequest = ++requestId.current;
-    const timer = setTimeout(async () => {
-      const found = await searchTracks(query.trim());
-      if (thisRequest === requestId.current) {
-        setResults(found);
-        setLoading(false);
-      }
-    }, 300);
-    return () => clearTimeout(timer);
+    // const thisRequest = ++requestId.current;
+    // const timer = setTimeout(async () => {
+    //   const found = searchTracks(query.trim());
+    //   if (thisRequest === requestId.current) {
+    //     setResults(found);
+    //     setLoading(false);
+    //   }
+    // }, 300);
+    // return () => clearTimeout(timer);
+    searchQuery(send, query.trim());
   }, [query, hasQuery]);
 
   return (

@@ -1,45 +1,21 @@
 import { TbPlus } from 'react-icons/tb';
 
 import Icon from '../IconsManager';
-import type { TrackDTO } from '../types/Types';
+import type { Command, TrackDTO } from '../types/Types';
 
-// ---------------------------------------------------------------------------
-// PLACEHOLDER — swap this for the real request to your Java/Lavalink bot.
-// Your existing protocol is fire-and-forget strings ('play', 'jump:2', ...),
-// which doesn't carry a response. Search needs a request/response, so this
-// is the one thing that has to become a real request over your WebSocket
-// (correlated by a request id) or a plain HTTP call to an endpoint your bot
-// exposes that proxies Lavalink's /loadtracks. Whatever transport you pick,
-// keep the signature (query: string) => Promise<Track[]> so nothing that
-// uses it has to change.
-// ---------------------------------------------------------------------------
-export async function searchTracks(query: string): Promise<TrackDTO[]> {
-  await new Promise((resolve) => setTimeout(resolve, 350));
-  return DEMO_RESULTS.filter((t) =>
-    `${t.title} ${t.author}`.toLowerCase().includes(query.toLowerCase()),
-  );
-}
+// export async function searchTracks(query: string): Promise<TrackDTO[]> {
+//   await new Promise((resolve) => setTimeout(resolve, 350));
+//   return results.filter((t) =>
+//     `${t.title} ${t.author}`.toLowerCase().includes(query.toLowerCase()),
+//   );
+// }
+// export function searchTracks(query: string): TrackDTO[] {
+//   const results: TrackDTO[] = [];
 
-const DEMO_RESULTS: TrackDTO[] = [
-  {
-    id: 1,
-    title: 'Nuvole Bianche',
-    author: 'Ludovico Einaudi',
-    durationMs: 353000,
-  },
-  {
-    id: 2,
-    title: 'Metroid Prime Theme',
-    author: 'Kenji Yamamoto',
-    durationMs: 128000,
-  },
-  {
-    id: 3,
-    title: 'Take Five',
-    author: 'The Dave Brubeck Quartet',
-    durationMs: 324000,
-  },
-];
+//   return results.filter((t) =>
+//     `${t.title} ${t.author}`.toLowerCase().includes(query.toLowerCase()),
+//   );
+// }
 
 export function fmt(ms: number) {
   const s = Math.floor(ms / 1000);
