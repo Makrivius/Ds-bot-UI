@@ -4,7 +4,12 @@ import { TbDots } from 'react-icons/tb';
 
 import Icon from '../IconsManager';
 import Marquee from '../components/marquee.tsx';
-import { currentTrack, type Command, type PlayerState } from '../types/Types';
+import {
+  currentTrack,
+  type Command,
+  type PlayerState,
+  type TrackDTO,
+} from '../types/Types';
 import { cx } from '../utils/utils.ts';
 import { useImagePalette } from '../hooks/useImagePalette.ts';
 import Search from '../components/Search.tsx';
@@ -25,11 +30,13 @@ function MusicPlayerInfo({
   send,
   albumArtRef,
   heroSrc,
+  searchResults,
 }: {
   state: PlayerState;
   send: (cmd: Command) => void;
   albumArtRef: React.RefObject<HTMLImageElement | null>;
   heroSrc: string | undefined;
+  searchResults: TrackDTO[];
 }) {
   const [liveElapsed, registerSeek] = useLiveElapsed(
     state.positionMs,
@@ -69,6 +76,7 @@ function MusicPlayerInfo({
                 }
               />
             }
+            searchResults={searchResults}
           />
         </div>
 
@@ -89,7 +97,7 @@ function MusicPlayerInfo({
 }
 
 export default function MusicPlayer() {
-  const [state, send] = useWsPlayer('1021059231165710376');
+  const [state, send, searchResults] = useWsPlayer('1021059231165710376');
 
   // Sample DELETE
   useEffect(() => {
@@ -126,6 +134,7 @@ export default function MusicPlayer() {
         send={send}
         albumArtRef={albumArtRef}
         heroSrc={heroSrc}
+        searchResults={searchResults}
       />
       {/* Right — queue side */}
       <MusicPlayerQueue state={state} send={send} />

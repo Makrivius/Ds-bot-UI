@@ -11,31 +11,24 @@ interface SearchProps {
   send: (cmd: Command) => void;
   albumArtRef: RefObject<HTMLImageElement | null>;
   coverSrc: string | undefined;
-  marquee: React.ReactNode;
   currentTrack?: TrackDTO | null;
+  marquee: React.ReactNode;
+  searchResults: TrackDTO[];
 }
 
 function searchQuery(send: (cmd: Command) => void, query: string) {
   send({ type: 'search', requestId: '0', query: query });
 }
 
-export function getSearchResults(data: any) {
-  const results: TrackDTO[] = data.results;
-
-  return results.filter((t) =>
-    `${t.title} ${t.author}`.toLowerCase().includes(data.toLowerCase()),
-  );
-}
-
 export default function Search({
   send,
   albumArtRef,
   coverSrc,
-  marquee,
   currentTrack,
+  marquee,
+  searchResults,
 }: SearchProps) {
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState<TrackDTO[]>();
   const [loading, setLoading] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
@@ -55,13 +48,16 @@ export default function Search({
 
   useEffect(() => {
     if (!hasQuery) {
-      setResults([]);
       setLoading(false);
       return;
     }
     setLoading(true);
     searchQuery(send, query.trim());
   }, [query, hasQuery, send]);
+
+  useEffect(() => {
+    setLoading(false);
+  }, [searchResults]);
 
   const handleArtClick = () => {
     if (!hasQuery) {
@@ -116,14 +112,14 @@ export default function Search({
 
       {showResults && (
         <div className="bg-black/60 backdrop-blur-sm absolute inset-0 top-9 z-20 overflow-y-auto flex flex-col gap-1 p-2 pointer-events-auto">
-          {results?.map((track) => (
+          {searchResults?.map((track) => (
             <SearchResultRow
               key={track.id}
               track={track}
               onAdd={() => send({ type: 'enqueue', trackId: track.id })}
             />
           ))}
-          {!loading && results?.length === 0 && (
+          {!loading && searchResults?.length === 0 && (
             <div className="text-md text-gray-500 text-center py-6">
               No Results
             </div>

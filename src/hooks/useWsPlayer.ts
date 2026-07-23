@@ -1,16 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   initialPlayerState,
+  type TrackDTO,
   type Command,
   type PlayerState,
 } from '../types/Types';
+import { routeWsMessage } from '../parsers/wsDataRouter';
 
 const RECONNECT_DELAY_MS = 1500;
 
 export function useWsPlayer(
   guildId: string,
-): [PlayerState, (cmd: Command) => void] {
+): [PlayerState, (cmd: Command) => void, TrackDTO[]] {
   const [state, setState] = useState<PlayerState>(initialPlayerState);
+  const [searchResults, setSearchResults] = useState<TrackDTO[]>([]);
   const wsRef = useRef<WebSocket | null>(null);
 
   useEffect(() => {
@@ -24,8 +27,10 @@ export function useWsPlayer(
 
       ws.onmessage = (e) => {
         console.log('FROM SERVER:', JSON.parse(e.data));
-        if (e.data === 'searchResults') return;
-        setState(JSON.parse(e.data));
+        routeWsMessage(JSON.parse(e.data), {
+          setPlayerState: setState,
+          setSearchResults: (r) => setSearchResults(r.results),
+        });
       };
 
       ws.onerror = (e) => {
@@ -73,5 +78,5 @@ export function useWsPlayer(
     }
   };
 
-  return [state, send];
+  return [state, send, searchResults];
 }
