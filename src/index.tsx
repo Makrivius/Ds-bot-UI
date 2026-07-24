@@ -13,6 +13,7 @@ async function bootstrap() {
     (window as any).__DEV_GUILD_ID__ ??
     new URLSearchParams(window.location.search).get('guildId') ??
     undefined;
+  console.log('MY CLIENT ID IS:', import.meta.env.PUBLIC_DISCORD_CLIENT_ID);
 
   if (isRunningInDiscord()) {
     try {
