@@ -32,7 +32,6 @@ export default function Search({
   const [loading, setLoading] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
-  const requestId = useRef(0);
 
   const hasQuery = query.trim().length > 0;
   function handleSearchSubmit() {
@@ -89,7 +88,6 @@ export default function Search({
             : 'opacity-0 -translate-y-full pointer-events-none',
         )}
       >
-        <Icon icon={TbSearch} className="text-gray-400 shrink-0" />
         <input
           ref={inputRef}
           value={query}
@@ -105,7 +103,12 @@ export default function Search({
             if (e.key === 'Enter') handleSearchSubmit();
           }}
         />
-        <button onClick={handleSearchSubmit}>
+        <button
+          onClick={handleSearchSubmit}
+          aria-label="Search"
+          title="Search"
+          className="flex items-center"
+        >
           <Icon icon={TbSearch} />
         </button>
         {loading && (
@@ -128,6 +131,22 @@ export default function Search({
           {!loading && searchResults?.length === 0 && (
             <div className="text-md text-gray-500 text-center py-6">
               No Results
+            </div>
+          )}
+          {loading && (
+            <div className="flex flex-col gap-1 p-2">
+              {[...Array(4)].map((_, i) => (
+                <div
+                  key={i}
+                  className="flex items-center gap-3 p-2 animate-pulse"
+                >
+                  <div className="w-10 h-10 rounded-md bg-white/10 shrink-0" />
+                  <div className="flex-1 flex flex-col gap-1.5">
+                    <div className="h-3 bg-white/10 rounded w-2/3" />
+                    <div className="h-2.5 bg-white/10 rounded w-1/3" />
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </div>

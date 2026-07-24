@@ -16,6 +16,7 @@ import Search from '../components/Search.tsx';
 import { useAdaptiveImage } from '../hooks/useAdaptiveImage.ts';
 import { useWsPlayer } from '../hooks/useWsPlayer.ts';
 import { useLiveElapsed } from '../hooks/useLiveElapsed.ts';
+import { isDev } from '../utils/debug.ts';
 import Timeline from '../components/Timeline.tsx';
 import MusicPlayerControls from '../components/MusicPlayerControls.tsx';
 import MusicPlayerQueue from '../components/MusicPlayerQueue.tsx';
@@ -99,9 +100,9 @@ function MusicPlayerInfo({
 export default function MusicPlayer() {
   const [state, send, searchResults] = useWsPlayer('1021059231165710376');
 
-  // Sample DELETE
+  // State log
   useEffect(() => {
-    console.log('STATE CHANGED', state);
+    if (isDev) console.log('STATE CHANGED', state);
   }, [state]);
 
   const albumArtRef = useRef<HTMLImageElement>(null);

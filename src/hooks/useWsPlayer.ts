@@ -6,6 +6,7 @@ import {
   type PlayerState,
 } from '../types/Types';
 import { routeWsMessage } from '../parsers/wsDataRouter';
+import { isDev } from '../utils/debug';
 
 const RECONNECT_DELAY_MS = 1500;
 
@@ -26,8 +27,11 @@ export function useWsPlayer(
       );
 
       ws.onmessage = (e) => {
-        console.log('FROM SERVER:', JSON.parse(e.data));
-        routeWsMessage(JSON.parse(e.data), {
+        const data = JSON.parse(e.data);
+
+        if (isDev) console.log('FROM SERVER:', data);
+
+        routeWsMessage(data, {
           setPlayerState: setState,
           setSearchResults: (r) => setSearchResults(r.results),
           setSearchError: function (message: string): void {
