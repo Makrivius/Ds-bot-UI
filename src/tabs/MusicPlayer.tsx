@@ -20,6 +20,8 @@ import { isDev } from '../utils/debug.ts';
 import Timeline from '../components/Timeline.tsx';
 import MusicPlayerControls from '../components/MusicPlayerControls.tsx';
 import MusicPlayerQueue from '../components/MusicPlayerQueue.tsx';
+import { useIsCompact } from '../hooks/useIsCompact.ts';
+import CompactPlayer from './CompactPlayer.tsx';
 
 // Shared panel style — every bordered "card" in the layout stays consistent.
 // Non-text UI boundary, so AA's 3:1 is the relevant bar here.
@@ -109,25 +111,49 @@ export default function MusicPlayer({ guildId }: { guildId: string }) {
   const heroSrc = useAdaptiveImage(currentTrack(state)?.artwork);
   const palette = useImagePalette(albumArtRef, heroSrc);
 
-  return (
-    <div
-      className="MusicPlayer relative p-6 grid grid-cols-[2fr_1fr] gap-3 h-full min-w-0 overflow-hidden"
-      style={
-        {
-          '--color-primary': palette.primary,
-          '--color-secondary': palette.secondary,
-          '--color-on-primary': palette.textOnPrimary,
-          // Tinted overlay, not a solid recolor — sits *behind* the panels
-          // (z-index 0, panels are z-10) so the near-black base underneath
-          // still carries all the gray/white text contrast. This is what
-          // makes the content area feel "themed" instead of static, without
-          // touching any of the AAA guarantees above.
-          backgroundImage: `
+  // Compact mode
+  const [containerRef, isCompact] = useIsCompact(420);
+
+  const themeStyle = {
+    '--color-primary': palette.primary,
+    '--color-secondary': palette.secondary,
+    '--color-on-primary': palette.textOnPrimary,
+    // Tinted overlay, not a solid recolor — sits *behind* the panels
+    // (z-index 0, panels are z-10) so the near-black base underneath
+    // still carries all the gray/white text contrast. This is what
+    // makes the content area feel "themed" instead of static, without
+    // touching any of the AAA guarantees above.
+    backgroundImage: `
             radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--color-primary) 90%, transparent), color-mix(in srgb, var(--color-secondary) 35%, transparent) 95%),
             radial-gradient(120% 120% at 100% 100%, color-mix(in srgb, var(--color-secondary) 16%, transparent), transparent 55%)
           `,
-        } as React.CSSProperties
-      }
+  } as React.CSSProperties;
+
+  if (isCompact) {
+    return (
+      <div
+        ref={containerRef}
+        className={cx(
+          PANEL,
+          'MusicPlayer relative h-full min-w-0 overflow-hidden',
+        )}
+        style={themeStyle}
+      >
+        <CompactPlayer
+          state={state}
+          send={send}
+          albumArtRef={albumArtRef}
+          heroSrc={heroSrc}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div
+      ref={containerRef}
+      className="MusicPlayer relative p-6 grid grid-cols-[2fr_1fr] gap-3 h-full min-w-0 overflow-hidden"
+      style={themeStyle}
     >
       {/* Left — player side */}
       <MusicPlayerInfo
