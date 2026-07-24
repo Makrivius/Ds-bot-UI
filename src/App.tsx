@@ -25,7 +25,7 @@ function Tab({
   );
 }
 
-export default function App() {
+export default function App({ guildId }: { guildId: string }) {
   return (
     <div className="flex h-dvh">
       {/* Sidebar — fixed width, never grows */}
@@ -36,7 +36,7 @@ export default function App() {
 
       {/* Content — fills remaining space exactly */}
       <div className="flex-1">
-        <MusicPlayer />
+        <MusicPlayer guildId={guildId} />
       </div>
     </div>
   );

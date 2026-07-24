@@ -97,8 +97,8 @@ function MusicPlayerInfo({
   );
 }
 
-export default function MusicPlayer() {
-  const [state, send, searchResults] = useWsPlayer('1021059231165710376');
+export default function MusicPlayer({ guildId }: { guildId: string }) {
+  const [state, send, searchResults] = useWsPlayer(guildId);
 
   // State log
   useEffect(() => {

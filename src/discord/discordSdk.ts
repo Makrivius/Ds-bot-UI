@@ -15,6 +15,11 @@ export interface DiscordAuth {
   guildId: string | null;
   channelId: string | null;
 }
+
+export function isRunningInDiscord(): boolean {
+  return new URLSearchParams(window.location.search).has('frame_id');
+}
+
 export async function setupDiscordSdk(): Promise<DiscordAuth> {
   await discordSdk.ready();
 
