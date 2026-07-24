@@ -1,13 +1,18 @@
 import { useEffect, useState } from 'react';
 import type { Artwork } from '../types/Types';
 
+function proxyUrl(url: string | undefined): string | undefined {
+  if (!url) return url;
+  return url.replace('https://img.youtube.com', '/youtube-img');
+}
+
 export function useAdaptiveImage(
   artwork: Artwork | null | undefined,
   timeoutMs: number = 200,
 ): string | undefined {
-  const low = artwork?.low;
-  const highDef = artwork?.highDef;
-  const high = artwork?.high;
+  const low = proxyUrl(artwork?.low);
+  const highDef = proxyUrl(artwork?.highDef);
+  const high = proxyUrl(artwork?.high);
 
   const [src, setSrc] = useState(low);
 

@@ -22,7 +22,7 @@ export function SearchResultRow({
           height={56}
           loading="lazy"
           decoding="async"
-          src={track.artwork?.low}
+          src={heroSrc}
           srcSet={heroSrc}
           className="w-full h-full object-cover"
         />

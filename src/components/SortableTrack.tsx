@@ -66,7 +66,7 @@ export default function SortableTrack({
           height={32}
           loading="lazy"
           decoding="async"
-          src={track.artwork?.low}
+          src={heroSrc}
           srcSet={heroSrc}
           onLoad={() => setLoaded(true)}
           className={cx(
