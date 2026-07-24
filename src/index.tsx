@@ -2,7 +2,6 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import { isRunningInDiscord, setupDiscordSdk } from './discord/discordSdk';
-import { isDev } from './utils/debug';
 
 const rootEl = document.getElementById('root');
 

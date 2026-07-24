@@ -7,6 +7,7 @@ import {
 } from '../types/Types';
 import { routeWsMessage } from '../parsers/wsDataRouter';
 import { isDev } from '../utils/debug';
+import { proxyPath } from '../discord/proxy';
 
 const RECONNECT_DELAY_MS = 1500;
 
@@ -24,7 +25,7 @@ export function useWsPlayer(
     function connect() {
       const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
       const ws = new WebSocket(
-        `${wsProtocol}//${window.location.host}/ws?guildId=${encodeURIComponent(guildId)}`,
+        `${wsProtocol}//${window.location.host}${proxyPath(`/ws?guildId=${encodeURIComponent(guildId)}`)}`,
       );
 
       ws.onmessage = (e) => {
