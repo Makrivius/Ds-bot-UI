@@ -22,8 +22,9 @@ export function useWsPlayer(
     let reconnectTimer: ReturnType<typeof setTimeout>;
 
     function connect() {
+      const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
       const ws = new WebSocket(
-        `ws://localhost:8080/?guildId=${encodeURIComponent(guildId)}`,
+        `${wsProtocol}//${window.location.host}/ws?guildId=${encodeURIComponent(guildId)}`,
       );
 
       ws.onmessage = (e) => {
