@@ -126,6 +126,7 @@ export default function Search({
               key={track.id}
               track={track}
               onAdd={() => send({ type: 'enqueue', trackId: track.id })}
+              onPlayNow={() => send({ type: 'playnow', trackId: track.id })}
             />
           ))}
           {!loading && searchResults?.length === 0 && (
