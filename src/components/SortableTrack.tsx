@@ -7,12 +7,12 @@ import Icon from '../IconsManager';
 import { TbPlayerPlayFilled, TbTrash } from 'react-icons/tb';
 import { fmt } from '../utils/time';
 import { CSS } from '@dnd-kit/utilities';
+import Marquee from './marquee';
 
-// How far (px) the row must be dragged left before the delete button
-// is considered "revealed" and stays open on release.
-const REVEAL_THRESHOLD = 64;
-// Width of the fully-revealed delete button, also the max drag distance.
+const REMOVE_THRESHOLD = 50;
 const MAX_SWIPE = 88;
+// px of movement before we commit to an axis at all
+const AXIS_LOCK_DISTANCE = 6;
 
 export default function SortableTrack({
   track,
@@ -37,25 +37,31 @@ export default function SortableTrack({
   } = useSortable({ id: track.queueId });
 
   const [loaded, setLoaded] = useState(false);
-
-  // Swipe-to-reveal state, independent of dnd-kit's vertical drag.
   const [swipeX, setSwipeX] = useState(0);
-  const [revealed, setRevealed] = useState(false);
+
+  const pointerDownEvent = useRef<React.PointerEvent | null>(null);
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
   const swipeAxis = useRef<'horizontal' | 'vertical' | null>(null);
+  // once we decide 'vertical', we replay the original pointerdown into
+  // dnd-kit so its sensor can still arm itself from that point
+  const forwardedToDnd = useRef(false);
+  const hadHorizontalSwipe = useRef(false);
 
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
   };
 
-  const heroSrc = useAdaptiveImage(track.artwork);
+  const heroSrc = useAdaptiveImage(track.artwork, 64);
 
   function handlePointerDown(e: React.PointerEvent) {
-    // Only left-button / primary touch, and only start tracking, don't
-    // commit to horizontal vs vertical yet.
+    // stash the event (persist it, React pools synthetic events)
+    e.persist?.();
+    pointerDownEvent.current = e;
     swipeStart.current = { x: e.clientX, y: e.clientY };
     swipeAxis.current = null;
+    forwardedToDnd.current = false;
+    // NOTE: we do NOT call dnd-kit's onPointerDown yet — axis unknown
   }
 
   function handlePointerMove(e: React.PointerEvent) {
@@ -65,73 +71,70 @@ export default function SortableTrack({
     const dy = e.clientY - swipeStart.current.y;
 
     if (swipeAxis.current === null) {
-      // Decide the gesture's axis once movement is unambiguous;
-      // small jitter below 6px is ignored either way.
-      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      if (
+        Math.abs(dx) < AXIS_LOCK_DISTANCE &&
+        Math.abs(dy) < AXIS_LOCK_DISTANCE
+      ) {
+        return;
+      }
       swipeAxis.current =
         Math.abs(dx) > Math.abs(dy) ? 'horizontal' : 'vertical';
+
+      if (swipeAxis.current === 'horizontal') {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } else if (!forwardedToDnd.current && pointerDownEvent.current) {
+        // vertical gesture confirmed — now hand off to dnd-kit by
+        // replaying the original pointerdown it never saw
+        listeners?.onPointerDown?.(pointerDownEvent.current);
+        forwardedToDnd.current = true;
+      }
     }
 
     if (swipeAxis.current !== 'horizontal') return;
 
-    // Only allow swiping left (negative dx) to reveal; clamp the range.
-    const next = Math.min(
-      0,
-      Math.max(-MAX_SWIPE, dx + (revealed ? -REVEAL_THRESHOLD : 0)),
-    );
-    setSwipeX(next);
+    setSwipeX(Math.min(0, Math.max(-MAX_SWIPE, dx)));
   }
 
-  function handlePointerUp() {
-    if (swipeAxis.current === 'horizontal') {
-      const shouldReveal = swipeX <= -REVEAL_THRESHOLD / 2;
-      setRevealed(shouldReveal);
-      setSwipeX(shouldReveal ? -REVEAL_THRESHOLD : 0);
+  function handlePointerUp(e: React.PointerEvent) {
+    if (swipeAxis.current === 'horizontal' && swipeX <= -REMOVE_THRESHOLD) {
+      onRemove();
     }
+    hadHorizontalSwipe.current = swipeAxis.current === 'horizontal';
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+    setSwipeX(0);
     swipeStart.current = null;
     swipeAxis.current = null;
   }
 
-  function closeSwipe() {
-    setRevealed(false);
-    setSwipeX(0);
-  }
-
-  // Only forward dnd-kit's drag listeners when the current gesture isn't
-  // a horizontal swipe, so the two interactions don't fight each other.
-  const dragListeners = swipeAxis.current === 'horizontal' ? {} : listeners;
+  const swipeProgress = Math.min(1, Math.abs(swipeX) / REMOVE_THRESHOLD);
 
   return (
     <div
       ref={setNodeRef}
       style={style}
       className={cx(
-        'relative overflow-hidden rounded-lg',
+        'relative overflow-hidden rounded-lg shrink-0',
         isDragging && 'opacity-50',
       )}
     >
-      {/* Delete button revealed behind the row */}
-      <button
-        onClick={() => {
-          closeSwipe();
-          onRemove();
-        }}
-        aria-label={`Remove ${track.title} from queue`}
+      <div
         className="absolute inset-y-0 right-0 w-[88px] flex items-center justify-center bg-red-500/90 text-white rounded-r-lg"
+        style={{ opacity: swipeProgress }}
       >
         <Icon icon={TbTrash} size={18} />
-      </button>
+      </div>
 
       <div
         {...attributes}
-        {...dragListeners}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
         onClick={() => {
-          if (revealed) {
-            closeSwipe();
+          if (hadHorizontalSwipe.current) {
+            hadHorizontalSwipe.current = false;
             return;
           }
           onJump();
@@ -142,7 +145,7 @@ export default function SortableTrack({
         }}
         className={cx(
           'relative flex items-center gap-2 p-2 rounded-lg cursor-pointer select-none border bg-[--color-secondary]',
-          'touch-pan-y', // allow vertical page scroll to pass through while we own horizontal
+          'touch-pan-y',
           isCurrent
             ? 'bg-(--color-primary)/10 border-[color-mix(in_oklab,var(--color-secondary)_70%,var(--color-primary))] text-white'
             : 'border-transparent hover:bg-white/5 text-gray-300',
@@ -173,23 +176,16 @@ export default function SortableTrack({
           />
         </div>
         <div className="flex-1 min-w-0">
-          <div className="text-sm truncate">{track.title}</div>
-          <div className="text-xs text-gray-400 truncate">{track.author}</div>
+          <div className="text-sm truncate">
+            <Marquee text={track.title} />
+          </div>
+          <div className="text-xs text-gray-400 truncate">
+            <Marquee text={track.author} />
+          </div>{' '}
         </div>
         <span className="text-xs text-gray-400 shrink-0">
           {fmt(track.durationMs)}
         </span>
-        {/* Explicit delete affordance for mouse users (no swipe on desktop) */}
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            onRemove();
-          }}
-          aria-label={`Remove ${track.title} from queue`}
-          className="shrink-0 p-1 rounded-full text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400/60"
-        >
-          <Icon icon={TbTrash} size={14} />
-        </button>
       </div>
     </div>
   );

@@ -16,7 +16,7 @@ export function SearchResultRow({
   onAdd: () => void;
   onPlayNow: () => void;
 }) {
-  const heroSrc = useAdaptiveImage(track.artwork);
+  const heroSrc = useAdaptiveImage(track.artwork, 64);
   return (
     <button
       onClick={onPlayNow}
