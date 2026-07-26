@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import '../css/Marquee.css';
+import { cx } from '../utils/utils';
 
 export default function Marquee({ text }: { text: string }) {
   const outerRef = useRef<HTMLDivElement>(null);
@@ -28,7 +29,10 @@ export default function Marquee({ text }: { text: string }) {
 
   return (
     <div ref={outerRef} className="marquee-outer">
-      <span ref={innerRef} className={shouldScroll ? 'marquee-inner' : ''}>
+      <span
+        ref={innerRef}
+        className={cx('marquee-inner', shouldScroll && 'scrolling')}
+      >
         {text}
         {shouldScroll && <span className="mx-8">{text}</span>}
       </span>
