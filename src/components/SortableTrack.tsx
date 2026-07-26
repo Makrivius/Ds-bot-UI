@@ -120,7 +120,7 @@ export default function SortableTrack({
       )}
     >
       <div
-        className="absolute inset-y-0 right-0 w-[88px] flex items-center justify-center bg-red-500/90 text-white rounded-r-lg"
+        className="absolute inset-y-0 right-0 w-22 flex items-center justify-center bg-red-500/90 text-white rounded-r-lg"
         style={{ opacity: swipeProgress }}
       >
         <Icon icon={TbTrash} size={18} />

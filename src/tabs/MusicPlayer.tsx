@@ -20,7 +20,6 @@ import { isDev } from '../utils/debug.ts';
 import Timeline from '../components/Timeline.tsx';
 import MusicPlayerControls from '../components/MusicPlayerControls.tsx';
 import MusicPlayerQueue from '../components/MusicPlayerQueue.tsx';
-import { useIsCompact } from '../hooks/useIsCompact.ts';
 import CompactPlayer from './CompactPlayer.tsx';
 
 // Shared panel style — every bordered "card" in the layout stays consistent.
