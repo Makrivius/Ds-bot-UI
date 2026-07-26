@@ -8,56 +8,42 @@ function proxyUrl(url: string | undefined): string | undefined {
 
 export function useAdaptiveImage(
   artwork: Artwork | null | undefined,
+  targetSizePx: number,
   timeoutMs: number = 200,
 ): string | undefined {
-  const low = proxyUrl(artwork?.low);
-  const highDef = proxyUrl(artwork?.highDef);
-  const high = proxyUrl(artwork?.high);
+  const low = proxyUrl(artwork?.low); // ~320px (mqdefault)
+  const highDef = proxyUrl(artwork?.highDef); // ~480px (hqdefault)
+  const high = proxyUrl(artwork?.high); // ~720p+ (maxresdefault)
+
+  const primaryTarget =
+    targetSizePx <= 320 ? low : targetSizePx <= 480 ? highDef : high;
 
   const [src, setSrc] = useState(low);
 
   useEffect(() => {
     setSrc(low);
-
-    let primaryTarget = high ?? highDef;
     if (!primaryTarget || primaryTarget === low) return;
 
     let cancelled = false;
     let timedOut = false;
-
     const timer = setTimeout(() => {
       timedOut = true;
     }, timeoutMs);
-
     const preload = new Image();
 
     preload.onload = () => {
       clearTimeout(timer);
       if (cancelled) return;
-
       if (preload.naturalWidth === 120) {
-        triggerFallback();
+        setSrc(low);
         return;
       }
-
-      if (!timedOut) {
-        setSrc(primaryTarget);
-      }
+      if (!timedOut) setSrc(primaryTarget);
     };
-
     preload.onerror = () => {
       clearTimeout(timer);
-      if (cancelled) return;
-      triggerFallback();
+      if (!cancelled) setSrc(low);
     };
-
-    function triggerFallback() {
-      if (primaryTarget === high && highDef && highDef !== low) {
-        setSrc(highDef);
-      } else {
-        setSrc(low);
-      }
-    }
 
     preload.src = primaryTarget;
 
@@ -65,7 +51,7 @@ export function useAdaptiveImage(
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [low, highDef, high, timeoutMs]);
+  }, [low, highDef, high, targetSizePx, timeoutMs]);
 
   return src;
 }

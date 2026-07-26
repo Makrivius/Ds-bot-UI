@@ -99,30 +99,36 @@ function MusicPlayerInfo({
   );
 }
 
-export default function MusicPlayer({ guildId }: { guildId: string }) {
+export default function MusicPlayer({
+  guildId,
+  isCompact,
+}: {
+  guildId: string;
+  isCompact: boolean;
+}) {
   const [state, send, searchResults] = useWsPlayer(guildId);
 
-  // State log
   useEffect(() => {
     if (isDev) console.log('STATE CHANGED', state);
   }, [state]);
 
   const albumArtRef = useRef<HTMLImageElement>(null);
-  const heroSrc = useAdaptiveImage(currentTrack(state)?.artwork);
+  const heroSrc = useAdaptiveImage(currentTrack(state)?.artwork, 320);
   const palette = useImagePalette(albumArtRef, heroSrc);
 
-  // Compact mode
-  const [containerRef, isCompact] = useIsCompact(420);
+  const compactSrc = useAdaptiveImage(currentTrack(state)?.artwork, 64);
+
+  // Called unconditionally — used by both branches now
+  const [liveElapsed] = useLiveElapsed(
+    state.positionMs,
+    state.paused,
+    state.queue[state.currentIndex]?.queueId ?? null,
+  );
 
   const themeStyle = {
     '--color-primary': palette.primary,
     '--color-secondary': palette.secondary,
     '--color-on-primary': palette.textOnPrimary,
-    // Tinted overlay, not a solid recolor — sits *behind* the panels
-    // (z-index 0, panels are z-10) so the near-black base underneath
-    // still carries all the gray/white text contrast. This is what
-    // makes the content area feel "themed" instead of static, without
-    // touching any of the AAA guarantees above.
     backgroundImage: `
             radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--color-primary) 90%, transparent), color-mix(in srgb, var(--color-secondary) 35%, transparent) 95%),
             radial-gradient(120% 120% at 100% 100%, color-mix(in srgb, var(--color-secondary) 16%, transparent), transparent 55%)
@@ -132,18 +138,17 @@ export default function MusicPlayer({ guildId }: { guildId: string }) {
   if (isCompact) {
     return (
       <div
-        ref={containerRef}
         className={cx(
-          PANEL,
-          'MusicPlayer relative h-full min-w-0 overflow-hidden',
+          'border border-[color-mix(in_oklab,var(--color-secondary)_70%,var(--color-primary))] relative z-10',
+          'rounded-lg border-2 relative h-full min-w-0 overflow-hidden',
         )}
         style={themeStyle}
       >
         <CompactPlayer
           state={state}
-          send={send}
+          liveElapsed={liveElapsed}
           albumArtRef={albumArtRef}
-          heroSrc={heroSrc}
+          heroSrc={compactSrc}
         />
       </div>
     );
@@ -151,11 +156,9 @@ export default function MusicPlayer({ guildId }: { guildId: string }) {
 
   return (
     <div
-      ref={containerRef}
       className="MusicPlayer relative p-6 grid grid-cols-[2fr_1fr] gap-3 h-full min-w-0 overflow-hidden"
       style={themeStyle}
     >
-      {/* Left — player side */}
       <MusicPlayerInfo
         state={state}
         send={send}
@@ -163,7 +166,6 @@ export default function MusicPlayer({ guildId }: { guildId: string }) {
         heroSrc={heroSrc}
         searchResults={searchResults}
       />
-      {/* Right — queue side */}
       <MusicPlayerQueue state={state} send={send} />
     </div>
   );

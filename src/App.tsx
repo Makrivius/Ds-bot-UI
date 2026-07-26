@@ -4,6 +4,7 @@ import type { IconType } from 'react-icons';
 import Dashboard from './tabs/Dashboard';
 import Icon from './IconsManager';
 import MusicPlayer from './tabs/MusicPlayer';
+import { useIsCompact } from './hooks/useIsCompact';
 
 function Tab({
   icon,
@@ -26,17 +27,24 @@ function Tab({
 }
 
 export default function App({ guildId }: { guildId: string }) {
+  const [containerRef, isCompact] = useIsCompact(420);
+
+  if (isCompact) {
+    return (
+      <div ref={containerRef} className="h-dvh">
+        <MusicPlayer guildId={guildId} isCompact />
+      </div>
+    );
+  }
+
   return (
-    <div className="flex h-dvh">
-      {/* Sidebar — fixed width, never grows */}
+    <div ref={containerRef} className="flex h-dvh">
       <div className="min-w-fit border-r border-gray-700 p-2 flex flex-col gap-1">
         <Tab icon={TbLayoutDashboard} name="Dashboard" link="/dashboard" />
         <Tab icon={TbMusic} name="Music Player" link="/panel" />
       </div>
-
-      {/* Content — fills remaining space exactly */}
-      <div className="flex-1">
-        <MusicPlayer guildId={guildId} />
+      <div className="flex-1 min-w-0">
+        <MusicPlayer guildId={guildId} isCompact={false} />
       </div>
     </div>
   );
