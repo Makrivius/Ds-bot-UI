@@ -112,7 +112,7 @@ export default function MusicPlayer({
   }, [state]);
 
   const albumArtRef = useRef<HTMLImageElement>(null);
-  const heroSrc = useAdaptiveImage(currentTrack(state)?.artwork, 320);
+  const heroSrc = useAdaptiveImage(currentTrack(state)?.artwork, 720);
   const palette = useImagePalette(albumArtRef, heroSrc);
 
   const compactSrc = useAdaptiveImage(currentTrack(state)?.artwork, 64);
