@@ -26,13 +26,19 @@ function Tab({
   );
 }
 
-export default function App({ guildId }: { guildId: string }) {
+export default function App({
+  guildId,
+  userId,
+}: {
+  guildId: string;
+  userId?: string;
+}) {
   const [containerRef, isCompact] = useIsCompact(420);
 
   if (isCompact) {
     return (
       <div ref={containerRef} className="h-dvh">
-        <MusicPlayer guildId={guildId} isCompact />
+        <MusicPlayer guildId={guildId} userId={userId} isCompact />
       </div>
     );
   }

@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import { isRunningInDiscord, setupDiscordSdk } from './discord/discordSdk';
+import { isDev } from './utils/debug';
 
 const rootEl = document.getElementById('root');
 
@@ -13,13 +14,20 @@ async function bootstrap() {
     (window as any).__DEV_GUILD_ID__ ??
     new URLSearchParams(window.location.search).get('guildId') ??
     undefined;
-  console.log('MY CLIENT ID IS:', import.meta.env.PUBLIC_DISCORD_CLIENT_ID);
+  let userId: string | undefined =
+    (window as any).__DEV_USER_ID__ ??
+    new URLSearchParams(window.location.search).get('userId') ??
+    undefined;
+
+  if (isDev)
+    console.log('MY CLIENT ID IS:', import.meta.env.PUBLIC_DISCORD_CLIENT_ID);
 
   if (isRunningInDiscord()) {
     try {
       const auth = await setupDiscordSdk();
       if (!auth.guildId) throw new Error('No guild returned from Discord');
       guildId = auth.guildId;
+      userId = auth.user.id;
     } catch (error) {
       console.error('Discord SDK setup failed', error);
       root.render(
@@ -45,7 +53,7 @@ async function bootstrap() {
 
   root.render(
     <React.StrictMode>
-      <App guildId={guildId} />
+      <App guildId={guildId} userId={userId} />
     </React.StrictMode>,
   );
 }

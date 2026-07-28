@@ -13,6 +13,7 @@ const RECONNECT_DELAY_MS = 1500;
 
 export function useWsPlayer(
   guildId: string,
+  userId?: string,
 ): [PlayerState, (cmd: Command) => void, TrackDTO[]] {
   const [state, setState] = useState<PlayerState>(initialPlayerState);
   const [searchResults, setSearchResults] = useState<TrackDTO[]>([]);
@@ -24,8 +25,10 @@ export function useWsPlayer(
 
     function connect() {
       const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const params = new URLSearchParams({ guildId });
+      if (userId) params.set('userId', userId);
       const ws = new WebSocket(
-        `${wsProtocol}//${window.location.host}${proxyPath(`/ws?guildId=${encodeURIComponent(guildId)}`)}`,
+        `${wsProtocol}//${window.location.host}${proxyPath(`/ws?${params.toString()}`)}`,
       );
 
       ws.onmessage = (e) => {

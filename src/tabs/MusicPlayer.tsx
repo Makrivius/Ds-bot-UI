@@ -100,12 +100,14 @@ function MusicPlayerInfo({
 
 export default function MusicPlayer({
   guildId,
+  userId,
   isCompact,
 }: {
   guildId: string;
+  userId?: string;
   isCompact: boolean;
 }) {
-  const [state, send, searchResults] = useWsPlayer(guildId);
+  const [state, send, searchResults] = useWsPlayer(guildId, userId);
 
   useEffect(() => {
     if (isDev) console.log('STATE CHANGED', state);
@@ -117,7 +119,6 @@ export default function MusicPlayer({
 
   const compactSrc = useAdaptiveImage(currentTrack(state)?.artwork, 64);
 
-  // Called unconditionally — used by both branches now
   const [liveElapsed] = useLiveElapsed(
     state.positionMs,
     state.paused,
