@@ -1,5 +1,6 @@
 import { DiscordSDK } from '@discord/embedded-app-sdk';
 import { proxyPath } from './proxy';
+import { DISCORD_CLIENT_ID } from '../config';
 
 export interface DiscordAuth {
   access_token: string;
@@ -20,12 +21,12 @@ export function isRunningInDiscord(): boolean {
 let discordSdkInstance: DiscordSDK | null = null;
 
 export async function setupDiscordSdk(): Promise<DiscordAuth> {
-  discordSdkInstance = new DiscordSDK(import.meta.env.PUBLIC_DISCORD_CLIENT_ID);
+  discordSdkInstance = new DiscordSDK(DISCORD_CLIENT_ID);
 
   await discordSdkInstance.ready();
 
   const { code } = await discordSdkInstance.commands.authorize({
-    client_id: import.meta.env.PUBLIC_DISCORD_CLIENT_ID,
+    client_id: DISCORD_CLIENT_ID,
     response_type: 'code',
     state: '',
     prompt: 'none',

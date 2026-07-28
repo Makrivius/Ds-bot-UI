@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import { isRunningInDiscord, setupDiscordSdk } from './discord/discordSdk';
 import { isDev } from './utils/debug';
+import { DISCORD_CLIENT_ID } from './config';
 
 const rootEl = document.getElementById('root');
 
@@ -19,9 +20,7 @@ async function bootstrap() {
     new URLSearchParams(window.location.search).get('userId') ??
     undefined;
 
-  if (isDev)
-    console.log('MY CLIENT ID IS:', import.meta.env.PUBLIC_DISCORD_CLIENT_ID);
-
+  if (isDev) console.log('MY CLIENT ID IS:', DISCORD_CLIENT_ID);
   if (isRunningInDiscord()) {
     try {
       const auth = await setupDiscordSdk();
