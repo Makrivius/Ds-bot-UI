@@ -77,7 +77,7 @@ export function useWsPlayer(
       window.removeEventListener('load', connect);
       wsRef.current?.close();
     };
-  }, [guildId]);
+  }, [guildId, userId]);
 
   const send = (cmd: Command) => {
     // console.log(

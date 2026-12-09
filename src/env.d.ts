@@ -9,8 +9,11 @@ declare module '*.svg?react' {
   const ReactComponent: React.FunctionComponent<React.SVGProps<SVGSVGElement>>;
   export default ReactComponent;
 }
-declare global {
-  interface Window {
-    __DEV_GUILD_ID__?: string;
-  }
+interface ImportMetaEnv {
+  readonly DISCORD_CLIENT_ID: string;
+  readonly DEV_DISCORD_GUILD_ID: string;
+  readonly DEV_DISCORD_USER_ID: string;
+}
+interface ImportMeta {
+  readonly env: ImportMetaEnv;
 }

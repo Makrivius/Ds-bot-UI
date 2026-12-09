@@ -3,7 +3,7 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import { isRunningInDiscord, setupDiscordSdk } from './discord/discordSdk';
 import { isDev } from './utils/debug';
-import { DISCORD_CLIENT_ID } from './config';
+import { DISCORD_CLIENT_ID, DEV_GUILD_ID, DEV_USER_ID } from './config.ts';
 
 const rootEl = document.getElementById('root');
 
@@ -11,16 +11,11 @@ async function bootstrap() {
   if (!rootEl) return;
   const root = ReactDOM.createRoot(rootEl);
 
-  let guildId: string | undefined =
-    (window as any).__DEV_GUILD_ID__ ??
-    new URLSearchParams(window.location.search).get('guildId') ??
-    undefined;
-  let userId: string | undefined =
-    (window as any).__DEV_USER_ID__ ??
-    new URLSearchParams(window.location.search).get('userId') ??
-    undefined;
-
   if (isDev) console.log('MY CLIENT ID IS:', DISCORD_CLIENT_ID);
+  if (isDev) console.log('MY ID IS:', DEV_GUILD_ID);
+  let guildId: string | undefined = DEV_GUILD_ID;
+  let userId: string | undefined = DEV_USER_ID;
+
   if (isRunningInDiscord()) {
     try {
       const auth = await setupDiscordSdk();

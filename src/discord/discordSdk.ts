@@ -38,6 +38,9 @@ export async function setupDiscordSdk(): Promise<DiscordAuth> {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ code }),
   });
+  if (!tokenRes.ok) {
+    throw new Error('Can`t get access token' + tokenRes.statusText);
+  }
   const { access_token } = await tokenRes.json();
 
   const auth = await discordSdkInstance.commands.authenticate({ access_token });

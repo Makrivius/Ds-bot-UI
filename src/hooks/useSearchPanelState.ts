@@ -9,7 +9,7 @@ export function useSearchPanelState(hasQuery: boolean) {
     if (!hasQuery) {
       setForceExpanded(false);
     }
-  });
+  }, [hasQuery]);
 
   const searchVisible =
     inputFocused || hoveringTop || (hasQuery && !forceExpanded);

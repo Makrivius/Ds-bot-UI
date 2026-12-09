@@ -50,7 +50,7 @@ export default function App({
         <Tab icon={TbMusic} name="Music Player" link="/panel" />
       </div>
       <div className="flex-1 min-w-0">
-        <MusicPlayer guildId={guildId} isCompact={false} />
+        <MusicPlayer guildId={guildId} userId={userId} isCompact={false} />
       </div>
     </div>
   );
